@@ -4,6 +4,7 @@ import com.analytics.exception.DataStorageException;
 import com.analytics.exception.DuplicateStudentException;
 import com.analytics.exception.InvalidMarksException;
 import com.analytics.exception.StudentNotFoundException;
+import com.analytics.model.ParentDetails;
 import com.analytics.model.Student;
 import com.analytics.model.SubjectRecord;
 import com.analytics.storage.DataStore;
@@ -35,7 +36,7 @@ public class StudentManager {
     }
 
     /** Replaces the in-memory data with whatever is saved in the store. */
-    public void loadFromStore() throws DataStorageException {
+    public synchronized void loadFromStore() throws DataStorageException {
         if (store == null) {
             return;
         }
@@ -56,7 +57,7 @@ public class StudentManager {
 
     // ---------- students ----------
 
-    public void addStudent(Student student) throws DuplicateStudentException, DataStorageException {
+    public synchronized void addStudent(Student student) throws DuplicateStudentException, DataStorageException {
         if (students.containsKey(student.getRollNo())) {
             throw new DuplicateStudentException(student.getRollNo());
         }
@@ -64,7 +65,51 @@ public class StudentManager {
         save();
     }
 
-    public Student getStudent(String rollNo) throws StudentNotFoundException {
+    /**
+     * Bulk import with ONE save (one database transaction). A student that does not exist yet is added.
+     * For an existing student only the parent details are replaced (if the imported student has them);
+     * name and marks are never touched. Returns {added, parentsUpdated, skipped}.
+     * If saving fails, the in-memory data is restored and the exception is thrown.
+     */
+    public synchronized int[] importStudents(List<Student> imported) throws DataStorageException {
+        int added = 0;
+        int updated = 0;
+        int skipped = 0;
+        List<String> newRolls = new ArrayList<>();
+        Map<String, ParentDetails> oldParents = new TreeMap<>();
+        Set<String> hadNoParents = new TreeSet<>();
+        for (Student s : imported) {
+            Student existing = students.get(s.getRollNo());
+            if (existing == null) {
+                students.put(s.getRollNo(), s);
+                newRolls.add(s.getRollNo());
+                added++;
+            } else if (s.hasParentDetails()) {
+                if (existing.hasParentDetails()) {
+                    oldParents.put(existing.getRollNo(), existing.getParentDetails());
+                } else {
+                    hadNoParents.add(existing.getRollNo());
+                }
+                existing.setParentDetails(s.getParentDetails());
+                updated++;
+            } else {
+                skipped++;
+            }
+        }
+        try {
+            save();
+        } catch (DataStorageException e) {
+            for (String roll : newRolls) {
+                students.remove(roll);
+            }
+            oldParents.forEach((roll, details) -> students.get(roll).setParentDetails(details));
+            hadNoParents.forEach(roll -> students.get(roll).setParentDetails(null));
+            throw e;
+        }
+        return new int[]{added, updated, skipped};
+    }
+
+    public synchronized Student getStudent(String rollNo) throws StudentNotFoundException {
         Student s = students.get(rollNo == null ? "" : rollNo.trim().toUpperCase());
         if (s == null) {
             throw new StudentNotFoundException(rollNo);
@@ -72,26 +117,55 @@ public class StudentManager {
         return s;
     }
 
-    public void renameStudent(String rollNo, String newName)
+    public synchronized void renameStudent(String rollNo, String newName)
             throws StudentNotFoundException, DataStorageException {
         getStudent(rollNo).setName(newName);
         save();
     }
 
-    public void removeStudent(String rollNo) throws StudentNotFoundException, DataStorageException {
+    public synchronized void removeStudent(String rollNo) throws StudentNotFoundException, DataStorageException {
         Student s = getStudent(rollNo);
         students.remove(s.getRollNo());
         save();
     }
 
-    public Collection<Student> getAllStudents() {
+    public synchronized Collection<Student> getAllStudents() {
         return new ArrayList<>(students.values());
+    }
+
+    /**
+     * Sets (or replaces) the parent details of a student and saves. Other data is not touched.
+     * The old details stay unchanged if saving fails.
+     */
+    public void updateParentDetails(String rollNo, ParentDetails details)
+            throws StudentNotFoundException, DataStorageException {
+        Student s = getStudent(rollNo);
+        ParentDetails old = s.getParentDetails();
+        s.setParentDetails(details);
+        try {
+            save();
+        } catch (DataStorageException e) {
+            s.setParentDetails(old); // undo the in-memory change, memory and database stay equal
+            throw e;
+        }
+    }
+
+    /**
+     * A deep copy of every student, taken while holding the lock. Background threads (executor tasks,
+     * the report consumer) work on this copy, so the web thread can keep editing the real data safely.
+     */
+    public synchronized List<Student> snapshotStudents() {
+        List<Student> copy = new ArrayList<>();
+        for (Student s : students.values()) {
+            copy.add(s.copy());
+        }
+        return copy;
     }
 
     // ---------- subjects ----------
 
     /** Returns false if the subject already exists. */
-    public boolean addSubject(String subject) throws DataStorageException {
+    public synchronized boolean addSubject(String subject) throws DataStorageException {
         if (!subjects.add(subject)) {
             return false;
         }
@@ -100,7 +174,7 @@ public class StudentManager {
     }
 
     /** Removes the subject and every student's marks in it. Returns false if it did not exist. */
-    public boolean removeSubject(String subject) throws DataStorageException {
+    public synchronized boolean removeSubject(String subject) throws DataStorageException {
         if (!subjects.remove(subject)) {
             return false;
         }
@@ -111,12 +185,12 @@ public class StudentManager {
         return true;
     }
 
-    public List<String> getAllSubjects() {
+    public synchronized List<String> getAllSubjects() {
         return new ArrayList<>(subjects);
     }
 
     /** How many students have marks in this subject. */
-    public int countStudentsWithSubject(String subject) {
+    public synchronized int countStudentsWithSubject(String subject) {
         int count = 0;
         for (Student s : students.values()) {
             if (s.hasSubject(subject)) {
@@ -132,7 +206,7 @@ public class StudentManager {
      * Adds or updates a subject record. If the subject is new it is added to the subject list too.
      * The marks are validated first, so nothing changes when they are invalid.
      */
-    public SubjectRecord enterMarks(String rollNo, String subject, double assessment,
+    public synchronized SubjectRecord enterMarks(String rollNo, String subject, double assessment,
                                     double assignment, double attendance)
             throws StudentNotFoundException, InvalidMarksException, DataStorageException {
         Student s = getStudent(rollNo);
@@ -149,7 +223,7 @@ public class StudentManager {
     }
 
     /** Returns false if the student had no marks in that subject. */
-    public boolean removeMarks(String rollNo, String subject)
+    public synchronized boolean removeMarks(String rollNo, String subject)
             throws StudentNotFoundException, DataStorageException {
         boolean removed = getStudent(rollNo).removeRecord(subject);
         if (removed) {
@@ -161,7 +235,7 @@ public class StudentManager {
     // ---------- bulk ----------
 
     /** Replaces everything (used for loading the sample data) and saves only once. */
-    public void replaceAllData(List<Student> newStudents, Collection<String> newSubjects)
+    public synchronized void replaceAllData(List<Student> newStudents, Collection<String> newSubjects)
             throws DataStorageException {
         students.clear();
         subjects.clear();
@@ -172,11 +246,11 @@ public class StudentManager {
         save();
     }
 
-    public int size() {
+    public synchronized int size() {
         return students.size();
     }
 
-    public boolean isEmpty() {
+    public synchronized boolean isEmpty() {
         return students.isEmpty();
     }
 }

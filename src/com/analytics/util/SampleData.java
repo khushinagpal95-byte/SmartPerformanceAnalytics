@@ -24,6 +24,16 @@ public final class SampleData {
         {"S106", "Sneha Kapoor",  new double[][]{{62, 18, 92}, {58, 17, 88}, {55, 15, 85}, {64, 19, 95}}},
     };
 
+    // roll number -> {father, mother, phone, alternate phone or ""}  (made-up demo numbers, not real people)
+    private static final String[][] PARENTS = {
+        {"S101", "Rajesh Sharma", "Sunita Sharma", "9876500101", "9876500111"},
+        {"S102", "Anil Verma", "Pooja Verma", "9876500102", ""},
+        {"S103", "Harpreet Singh", "Manjit Kaur", "9876500103", "9876500113"},
+        {"S104", "Suresh Nair", "Lakshmi Nair", "9876500104", ""},
+        {"S105", "Vikram Gupta", "Anita Gupta", "9876500105", "9876500115"},
+        {"S106", "Sanjay Kapoor", "Rekha Kapoor", "9876500106", ""},
+    };
+
     public static List<String> getSubjects() {
         return new ArrayList<>(Arrays.asList(SUBJECTS));
     }
@@ -37,6 +47,11 @@ public final class SampleData {
             for (int i = 0; i < SUBJECTS.length; i++) {
                 s.putRecord(new com.analytics.model.SubjectRecord(
                         SUBJECTS[i], marks[i][0], marks[i][1], marks[i][2]));
+            }
+            for (String[] p : PARENTS) {
+                if (p[0].equals(s.getRollNo())) {
+                    s.setParentDetails(new com.analytics.model.ParentDetails(p[0], p[1], p[2], p[3], p[4]));
+                }
             }
             list.add(s);
         }

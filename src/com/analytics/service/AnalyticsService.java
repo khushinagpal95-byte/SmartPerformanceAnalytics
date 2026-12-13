@@ -16,9 +16,18 @@ public class AnalyticsService {
     public static final double ATTENDANCE_LIMIT = 75.0;
 
     private final GradingPolicy policy;
+    private volatile double attendanceLimit = ATTENDANCE_LIMIT; // can be changed from the dashboard settings
 
     public AnalyticsService(GradingPolicy policy) {
         this.policy = policy;
+    }
+
+    public double getAttendanceLimit() {
+        return attendanceLimit;
+    }
+
+    public void setAttendanceLimit(double limit) {
+        this.attendanceLimit = limit;
     }
 
     public GradingPolicy getPolicy() {
@@ -156,7 +165,7 @@ public class AnalyticsService {
             return "";
         }
         StringBuilder reason = new StringBuilder();
-        if (student.getAverageAttendance() < ATTENDANCE_LIMIT) {
+        if (student.getAverageAttendance() < attendanceLimit) {
             reason.append(String.format(java.util.Locale.US, "Low attendance (%.1f%%)", student.getAverageAttendance()));
         }
         List<String> failed = new ArrayList<>();

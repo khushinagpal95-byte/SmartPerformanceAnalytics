@@ -11,6 +11,7 @@ public class Student extends Person implements Reportable {
     private static int studentCount = 0; // static: how many Student objects were created
 
     private final Map<String, SubjectRecord> records = new LinkedHashMap<>();
+    private ParentDetails parentDetails; // optional: null until the teacher enters it
 
     public Student(String rollNo, String name) {
         super(rollNo, name);
@@ -53,6 +54,32 @@ public class Student extends Person implements Reportable {
 
     public Map<String, SubjectRecord> getRecordMap() {
         return Collections.unmodifiableMap(records);
+    }
+
+    /** Parent / guardian details, or null if they were not entered yet. */
+    public ParentDetails getParentDetails() {
+        return parentDetails;
+    }
+
+    public void setParentDetails(ParentDetails parentDetails) {
+        this.parentDetails = parentDetails;
+    }
+
+    public boolean hasParentDetails() {
+        return parentDetails != null;
+    }
+
+    /**
+     * An independent copy (name, every subject record and the parent details).
+     * Background threads work on copies, so they never see half-finished changes made by the web thread.
+     */
+    public Student copy() {
+        Student c = new Student(getRollNo(), getName());
+        for (SubjectRecord r : records.values()) {
+            c.putRecord(r.copy());
+        }
+        c.parentDetails = parentDetails; // ParentDetails is immutable, so sharing it is safe
+        return c;
     }
 
     public boolean hasRecords() {

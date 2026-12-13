@@ -1,7 +1,9 @@
 package com.analytics;
 
 import com.analytics.exception.DataStorageException;
+import com.analytics.security.AuthService;
 import com.analytics.service.AnalyticsService;
+import com.analytics.service.AttendanceSettings;
 import com.analytics.service.StandardGradingPolicy;
 import com.analytics.service.StudentManager;
 import com.analytics.storage.CsvDataStore;
@@ -47,7 +49,16 @@ public class Main {
 
         int port = Integer.parseInt(config.getProperty("server.port", "8080").trim());
         try {
-            WebServer.start(port, Paths.get("web"), manager, analytics, exporter, store);
+            AuthService auth = AuthService.fromProperties(config);
+            if (auth.isUsingDefaultPasswords()) {
+                System.out.println("WARNING: default teacher/admin passwords are in use. "
+                        + "Set auth.teacher.password and auth.admin.password in config/app.properties.");
+            }
+            long demoDelay = Long.parseLong(config.getProperty("tasks.demoDelayMs", "300").trim());
+            AppServices app = new AppServices(manager, analytics, exporter, store, auth,
+                    new AttendanceSettings(Paths.get("data", "settings.properties")), Paths.get("reports"), demoDelay);
+            Runtime.getRuntime().addShutdownHook(new Thread(app::shutdown, "shutdown-hook"));
+            WebServer.start(port, Paths.get("web"), app);
             System.out.println("Dashboard is running at  http://localhost:" + port);
             System.out.println("Press Ctrl+C to stop.");
         } catch (IOException e) {

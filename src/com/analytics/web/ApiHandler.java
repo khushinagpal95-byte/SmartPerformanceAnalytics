@@ -43,9 +43,16 @@ public class ApiHandler implements HttpHandler {
     private final ReportExporter exporter;
     private final DataStore store;
     private final int port;
+    private final FeatureApi features; // the newer features (login, parents, alerts, tasks ...); may be null
 
     public ApiHandler(StudentManager manager, AnalyticsService analytics,
                       ReportExporter exporter, DataStore store, int port) {
+        this(manager, analytics, exporter, store, port, null);
+    }
+
+    public ApiHandler(StudentManager manager, AnalyticsService analytics,
+                      ReportExporter exporter, DataStore store, int port, FeatureApi features) {
+        this.features = features;
         this.manager = manager;
         this.analytics = analytics;
         this.exporter = exporter;
@@ -81,6 +88,9 @@ public class ApiHandler implements HttpHandler {
     /** Chooses the method that handles this request ("GET /api/students", "POST /api/marks/save", ...). */
     private void route(HttpExchange ex, String route, Map<String, String> p) throws IOException,
             StudentNotFoundException, DuplicateStudentException, InvalidMarksException, DataStorageException {
+        if (features != null && features.route(ex, route, p)) {
+            return; // answered by the newer feature API
+        }
         switch (route) {
             case "GET /api/dashboard":        sendJson(ex, 200, dashboard()); break;
             case "GET /api/students":         sendJson(ex, 200, studentList()); break;
@@ -152,12 +162,13 @@ public class ApiHandler implements HttpHandler {
                 + ",\"studentsWithMarks\":" + withMarks.size()
                 + ",\"classAverage\":" + num(analytics.classAverage(withMarks))
                 + ",\"passPercentage\":" + num(analytics.passPercentage(withMarks))
-                + ",\"attendanceLimit\":" + num(AnalyticsService.ATTENDANCE_LIMIT)
+                + ",\"attendanceLimit\":" + num(analytics.getAttendanceLimit())
                 + ",\"storage\":" + quote(store.getDescription())
                 + ",\"top\":" + top
                 + ",\"gradeDistribution\":" + grades
                 + ",\"subjectAverages\":" + subjectAverages
-                + ",\"attention\":" + attention + "}";
+                + ",\"attention\":" + attention
+                + (features != null ? features.dashboardExtras() : "") + "}";
     }
 
     private String studentList() {

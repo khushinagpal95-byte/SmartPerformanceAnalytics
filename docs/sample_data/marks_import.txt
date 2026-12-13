@@ -1,0 +1,6 @@
+# roll   subject             assessment assignment attendance
+S201     Java                58         17         68
+S201     "Data Structures"   49         15         81
+S202     Java                65         19         93
+S202     "Data Structures"   60         18         72
+S203     Java                40         12         55

@@ -1,0 +1,4 @@
+rollNo,name,fatherName,motherName,parentPhone,alternatePhone
+S201,Student One,Parent One,Parent Two,0000000000,0000000000
+S202,Student Two,Parent Three,Parent Four,0000000000,
+S203,Student Three,Parent Five,Parent Six,0000000000,

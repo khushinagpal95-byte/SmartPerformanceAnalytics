@@ -32,7 +32,13 @@ public class IntegrationTest {
         System.out.println("Server started at " + base + " (temporary data folder)");
 
         // ---- dashboard files are served ----
-        check("index.html served", get("/").body().contains("Teacher Dashboard"));
+        check("home page served at /", get("/").body().contains("Get Started"));
+        check("home page links to the dashboard", get("/").body().contains("dashboard.html#overview"));
+        check("dashboard.html served", get("/dashboard.html").body().contains("Teacher Dashboard"));
+        check("dashboard has the attendance section", get("/dashboard.html").body().contains("id=\"page-attendance\""));
+        check("site.js served", get("/site.js").statusCode() == 200);
+        check("home.js served", get("/home.js").statusCode() == 200);
+        check("favicon.svg served", get("/favicon.svg").statusCode() == 200);
         check("style.css served", get("/style.css").statusCode() == 200);
         check("app.js served", get("/app.js").statusCode() == 200);
         check("unknown file gives 404", get("/missing.html").statusCode() == 404);

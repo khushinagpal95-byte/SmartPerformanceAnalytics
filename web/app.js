@@ -6,7 +6,9 @@ const $ = (id) => document.getElementById(id);
 let currentPage = 'overview';
 let allStudents = [];          // last list of students received from Java (used by the search box)
 let attendanceLimit = 75;      // replaced by the value sent from Java
-let pendingMarksRoll = null;   // set when "Enter marks" is clicked inside the student popup
+let pendingMarksRoll = null;
+let pendingParentSearch = null; // roll number to search for when the Parents page opens
+let session = { loggedIn: false };   // set when "Enter marks" is clicked inside the student popup
 
 // ======================= small helper functions =======================
 
@@ -34,15 +36,22 @@ function toast(message, isError) {
 async function getJson(url) {
   const res = await fetch(url);
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  if (!res.ok) throw httpError(res, data);
   return data;
+}
+
+// Error object that remembers the HTTP status (401 = login needed)
+function httpError(res, data) {
+  const e = new Error(data.error || 'Request failed');
+  e.status = res.status;
+  return e;
 }
 
 // POST request with form fields, returns the JSON sent by Java
 async function postJson(url, fields) {
   const res = await fetch(url, { method: 'POST', body: new URLSearchParams(fields) });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  if (!res.ok) throw httpError(res, data);
   return data;
 }
 
@@ -51,6 +60,12 @@ async function safely(action) {
   try {
     await action();
   } catch (e) {
+    if (e.status === 401) {                 // not logged in: show the login window
+      await refreshSession();
+      openLogin();
+      toast(e.message, true);
+      return;
+    }
     const offline = e instanceof TypeError;
     toast(offline ? 'Cannot reach the server. Is the Java program running?' : e.message, true);
   }
@@ -72,22 +87,72 @@ const loaders = {
   students: loadStudents,
   subjects: loadSubjects,
   marks: loadMarksPage,
+  attendance: loadAttendance,
   ranking: loadRanking,
   summary: loadSummary,
   reports: loadReports,
+  analytics: loadAnalytics,
+  parents: loadParents,
+  alerts: loadAlerts,
+  tasks: loadTasks,
+};
+
+// Which menu link is highlighted for each section ("summary" belongs to Rankings)
+const navKeyOf = {
+  overview: 'dashboard', students: 'students', subjects: 'subjects', marks: 'assessments',
+  attendance: 'attendance', ranking: 'rankings', summary: 'rankings', reports: 'reports',
+  analytics: 'dashboard', parents: 'dashboard', alerts: 'dashboard', tasks: 'dashboard',
+};
+const pageTitles = {
+  overview: 'Class Overview', students: 'Students', subjects: 'Subjects', marks: 'Assessments',
+  attendance: 'Attendance', ranking: 'Rankings', summary: 'Subject Summary', reports: 'Reports',
+  analytics: 'Performance Analytics', parents: 'Parent Contacts', alerts: 'Low Attendance Alerts', tasks: 'Background Tasks',
 };
 
 function showPage(name) {
   currentPage = name;
   document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
   $('page-' + name).classList.add('active');
-  document.querySelectorAll('#nav button').forEach((b) =>
-    b.classList.toggle('active', b.dataset.page === name));
+  setActiveNav(navKeyOf[name]);                       // function from site.js
+  document.querySelectorAll('.side-link').forEach((a) =>
+    a.classList.toggle('active', a.dataset.side === (name === 'summary' ? 'ranking' : name)));
+  if (name !== 'tasks') stopTaskPolling();
+  document.title = pageTitles[name] + ' - Smart Performance Analytics';
+  window.scrollTo(0, 0);
   safely(loaders[name]);
 }
 
-document.querySelectorAll('#nav button').forEach((button) =>
-  button.addEventListener('click', () => showPage(button.dataset.page)));
+// Section name from the address, e.g. dashboard.html#students -> "students" (unknown name -> overview)
+function pageFromHash() {
+  const name = location.hash.slice(1);
+  return loaders[name] ? name : 'overview';
+}
+
+// Opens a section from code: changing the #part also keeps the browser Back button working
+function goTo(name) {
+  if (location.hash === '#' + name) showPage(name);
+  else location.hash = name;
+}
+
+window.addEventListener('hashchange', () => showPage(pageFromHash()));
+
+// On a phone every table row becomes a small card; each cell needs its column name for that.
+// This copies the column names from the table header into the cells whenever a table is redrawn.
+function labelTables(root) {
+  root.querySelectorAll('table').forEach((table) => {
+    const heads = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+    table.querySelectorAll('tbody tr').forEach((row) => {
+      Array.from(row.children).forEach((cell, i) => {
+        if (cell.colSpan === 1) cell.setAttribute('data-label', heads[i] || '');
+      });
+    });
+  });
+}
+let labelTimer;
+new MutationObserver(() => {
+  cancelAnimationFrame(labelTimer);
+  labelTimer = requestAnimationFrame(() => labelTables(document.body));
+}).observe(document.body, { childList: true, subtree: true });
 
 // ======================= overview =======================
 
@@ -101,6 +166,8 @@ async function loadOverview() {
   $('stat-subjects').textContent = d.subjects;
   $('stat-average').textContent = d.studentsWithMarks ? d.classAverage.toFixed(1) + '%' : '-';
   $('stat-pass').textContent = d.studentsWithMarks ? d.passPercentage.toFixed(1) + '%' : '-';
+  $('stat-lowatt').textContent = d.lowAttendanceCount || 0;
+  showAlertIndicators(d.lowAttendanceCount || 0, d.attendanceThreshold || d.attendanceLimit);
 
   // top performers
   $('top-list').innerHTML = d.top.length
@@ -148,11 +215,10 @@ async function loadSample() {
 }
 
 $('load-sample-overview').addEventListener('click', () => safely(loadSample));
-$('load-sample').addEventListener('click', () => {
-  if (confirm('This replaces ALL current students, subjects and marks with the sample data. Continue?')) {
-    safely(loadSample);
-  }
-});
+$('load-sample').addEventListener('click', () => safely(async () => {
+  if (!(await confirmDialog('Load sample data', 'This replaces ALL current students, subjects, marks and parent details with the sample data. Continue?', 'Yes, replace'))) return;
+  await loadSample();
+}));
 
 // ======================= students =======================
 
@@ -185,6 +251,7 @@ function renderStudents() {
         <td>${hasMarks ? '#' + s.rank : '-'}</td>
         <td class="actions">
           <button class="link-btn" data-action="view" data-roll="${esc(s.rollNo)}">View</button>
+          <button class="link-btn" data-action="parents" data-roll="${esc(s.rollNo)}">Parents</button>
           <button class="link-btn" data-action="rename" data-roll="${esc(s.rollNo)}">Rename</button>
           <button class="link-btn danger" data-action="delete" data-roll="${esc(s.rollNo)}">Delete</button>
         </td>
@@ -197,8 +264,11 @@ $('student-search').addEventListener('input', renderStudents);
 $('student-form').addEventListener('submit', (event) => {
   event.preventDefault();
   safely(async () => {
-    const result = await postJson('/api/student/add', {
-      roll: $('new-roll').value, name: $('new-name').value });
+    const fields = { roll: $('new-roll').value, name: $('new-name').value };
+    const parentValues = { father: $('new-father').value, mother: $('new-mother').value,
+                           phone: $('new-phone').value, alternate: $('new-alt').value };
+    if (Object.values(parentValues).some((v) => v.trim())) Object.assign(fields, parentValues);
+    const result = await postJson('/api/student/add', fields);   // with parent fields the server needs a login
     toast(result.message);
     $('student-form').reset();
     await loadStudents();
@@ -214,13 +284,16 @@ $('student-rows').addEventListener('click', (event) => {
   safely(async () => {
     if (button.dataset.action === 'view') {
       await openStudent(roll);
+    } else if (button.dataset.action === 'parents') {
+      pendingParentSearch = roll;
+      goTo('parents');
     } else if (button.dataset.action === 'rename') {
       const name = prompt('New name for ' + roll + ':', student.name);
       if (name === null) return;
       toast((await postJson('/api/student/rename', { roll, name })).message);
       await loadStudents();
     } else if (button.dataset.action === 'delete') {
-      if (!confirm('Delete ' + student.name + ' (' + roll + ') and all of their marks?')) return;
+      if (!(await confirmDialog('Delete student', 'Delete ' + student.name + ' (' + roll + '), all of their marks and their parent details? This cannot be undone.', 'Yes, delete'))) return;
       toast((await postJson('/api/student/delete', { roll })).message);
       await loadStudents();
     }
@@ -262,22 +335,24 @@ async function openStudent(roll) {
         <tbody>${rows}</tbody>
       </table></div>`
     : '<p class="empty">No marks entered for this student yet.</p>'}
+    <div id="popup-parents"></div>
     <div class="button-row" style="margin-top:16px">
       <button class="btn" id="popup-enter-marks">Enter / edit marks</button>
       ${hasMarks ? `<a class="btn btn-outline" href="/api/report/student?roll=${encodeURIComponent(s.rollNo)}&download=1">Download report</a>` : ''}
     </div>`;
 
   $('modal').classList.remove('hidden');
+  fillPopupParents(s.rollNo);
 
   $('popup-enter-marks').onclick = () => {
     pendingMarksRoll = s.rollNo;
     closeModal();
-    showPage('marks');
+    goTo('marks');
   };
   $('modal-content').querySelectorAll('[data-delete-subject]').forEach((button) => {
     button.onclick = () => safely(async () => {
       const subject = button.dataset.deleteSubject;
-      if (!confirm('Remove ' + s.name + "'s marks in " + subject + '?')) return;
+      if (!(await confirmDialog('Remove marks', 'Remove ' + s.name + "'s marks in " + subject + '?', 'Yes, remove'))) return;
       toast((await postJson('/api/marks/delete', { roll: s.rollNo, subject })).message);
       await openStudent(s.rollNo);
       if (currentPage === 'students') await loadStudents();
@@ -315,11 +390,11 @@ $('subject-form').addEventListener('submit', (event) => {
   });
 });
 
-$('subject-rows').addEventListener('click', (event) => {
+$('subject-rows').addEventListener('click', async (event) => {
   const button = event.target.closest('button');
   if (!button) return;
   const name = button.dataset.subject;
-  if (!confirm('Delete the subject ' + name + '? All marks entered in it will be removed too.')) return;
+  if (!(await confirmDialog('Delete subject', 'Delete the subject ' + name + '? All marks entered in it will be removed too.', 'Yes, delete'))) return;
   safely(async () => {
     toast((await postJson('/api/subject/delete', { name })).message);
     await loadSubjects();
@@ -404,6 +479,54 @@ $('marks-form').addEventListener('submit', (event) => {
   });
 });
 
+// ======================= attendance =======================
+
+async function loadAttendance() {
+  const [students, dashboard] = await Promise.all([getJson('/api/students'), getJson('/api/dashboard')]);
+  attendanceLimit = dashboard.attendanceLimit;
+
+  const tracked = students.filter((s) => s.subjectCount > 0);
+  const low = tracked.filter((s) => s.attendance < attendanceLimit);
+  const average = tracked.reduce((sum, s) => sum + s.attendance, 0) / (tracked.length || 1);
+
+  $('att-tracked').textContent = tracked.length;
+  $('att-average').textContent = tracked.length ? average.toFixed(1) + '%' : '-';
+  $('att-low').textContent = low.length;
+  $('att-hint').textContent =
+    `Average of the attendance entered for each subject. Students below ${attendanceLimit}% are highlighted.`;
+
+  $('attendance-rows').innerHTML = students.length
+    ? students.map((s) => {
+        const hasMarks = s.subjectCount > 0;
+        const isLow = hasMarks && s.attendance < attendanceLimit;
+        return `
+          <tr>
+            <td>${esc(s.rollNo)}</td>
+            <td>${esc(s.name)}</td>
+            <td>${s.subjectCount}</td>
+            <td class="${isLow ? 'low' : ''}">${hasMarks ? s.attendance.toFixed(1) + '%' : '-'}</td>
+            <td>${!hasMarks ? 'Not entered' : isLow ? 'Below ' + attendanceLimit + '%' : 'OK'}</td>
+            <td class="actions">
+              <button class="link-btn" data-action="view" data-roll="${esc(s.rollNo)}">View</button>
+              <button class="link-btn" data-action="update" data-roll="${esc(s.rollNo)}">Update</button>
+            </td>
+          </tr>`;
+      }).join('')
+    : '<tr><td colspan="6" class="empty">No students yet. Register one on the Students page.</td></tr>';
+}
+
+$('attendance-rows').addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const roll = button.dataset.roll;
+  if (button.dataset.action === 'view') {
+    safely(() => openStudent(roll));
+  } else {
+    pendingMarksRoll = roll;          // the Assessments page opens with this student selected
+    goTo('marks');
+  }
+});
+
 // ======================= ranking and summary =======================
 
 async function loadRanking() {
@@ -440,6 +563,7 @@ async function loadSummary() {
 // ======================= reports =======================
 
 async function loadReports() {
+  updateExportLock();
   const [students, dashboard] = await Promise.all([getJson('/api/students'), getJson('/api/dashboard')]);
   fillSelect($('report-student'), students, (s) => s.rollNo,
     (s) => s.rollNo + ' - ' + s.name, $('report-student').value);
@@ -478,4 +602,395 @@ $('preview-student').addEventListener('click', () => safely(() => {
 }));
 
 // ======================= start =======================
-showPage('overview');
+// the storage name (MySQL / CSV) is shown on every section, so load it once here
+safely(async () => { $('storage-label').textContent = (await getJson('/api/dashboard')).storage; });
+
+// ======================= confirmation dialog =======================
+
+// Shows our own "Are you sure?" window. Returns a Promise: true = confirmed, false = cancelled.
+function confirmDialog(title, text, yesLabel) {
+  return new Promise((resolve) => {
+    $('confirm-title').textContent = title;
+    $('confirm-text').textContent = text;
+    $('confirm-yes').textContent = yesLabel || 'Yes';
+    $('confirm-modal').classList.remove('hidden');
+    $('confirm-no').focus();
+    const done = (answer) => {
+      $('confirm-modal').classList.add('hidden');
+      $('confirm-yes').onclick = $('confirm-no').onclick = null;
+      resolve(answer);
+    };
+    $('confirm-yes').onclick = () => done(true);
+    $('confirm-no').onclick = () => done(false);
+  });
+}
+
+// ======================= login / session =======================
+
+async function refreshSession() {
+  try {
+    session = await getJson('/api/session');
+  } catch (e) {
+    session = { loggedIn: false };
+  }
+  $('login-btn').classList.toggle('hidden', session.loggedIn);
+  $('logout-btn').classList.toggle('hidden', !session.loggedIn);
+  $('auth-user').classList.toggle('hidden', !session.loggedIn);
+  $('auth-user').textContent = session.loggedIn ? session.user + ' (' + session.role.toLowerCase() + ')' : '';
+  updateExportLock();
+}
+
+function openLogin() {
+  $('login-error').classList.add('hidden');
+  $('login-modal').classList.remove('hidden');
+  $('login-user').focus();
+}
+function closeLogin() { $('login-modal').classList.add('hidden'); }
+
+$('login-btn').addEventListener('click', openLogin);
+$('login-close').addEventListener('click', closeLogin);
+document.querySelectorAll('[data-open-login]').forEach((b) => b.addEventListener('click', openLogin));
+
+$('login-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  try {
+    await postJson('/api/login', { username: $('login-user').value, password: $('login-pass').value });
+    $('login-form').reset();
+    closeLogin();
+    await refreshSession();
+    toast('Logged in.');
+    showPage(currentPage);
+  } catch (e) {
+    $('login-error').textContent = e.message;
+    $('login-error').classList.remove('hidden');
+  }
+});
+
+$('logout-btn').addEventListener('click', () => safely(async () => {
+  await postJson('/api/logout', {});
+  await refreshSession();
+  toast('Logged out.');
+  showPage(currentPage);
+}));
+
+function updateExportLock() {
+  const el = $('export-locked');
+  if (el) el.classList.toggle('hidden', session.loggedIn);
+  document.querySelectorAll('#export-card a.btn, #export-card button, #export-card input').forEach((x) => {
+    x.classList.toggle('disabled', !session.loggedIn);
+  });
+}
+
+// ======================= low attendance indicators =======================
+
+function showAlertIndicators(count, required) {
+  $('alert-badge').textContent = count;
+  $('alert-badge').classList.toggle('hidden', count === 0);
+  $('alert-banner').classList.toggle('hidden', count === 0);
+  $('alert-banner-text').textContent =
+    `${count} student${count === 1 ? ' is' : 's are'} below the required ${required}% attendance.`;
+}
+
+// the sidebar badge should also be right on other pages
+async function refreshAlertBadge() {
+  try {
+    const d = await getJson('/api/dashboard');
+    showAlertIndicators(d.lowAttendanceCount || 0, d.attendanceThreshold || d.attendanceLimit);
+  } catch (e) { /* the badge is optional */ }
+}
+
+// ======================= parent details =======================
+
+function phoneLink(phone, label) {
+  return phone ? `<a class="btn btn-small call" href="tel:${esc(phone)}">${esc(label || 'Contact Parent')}</a>` : '';
+}
+
+async function fillPopupParents(roll) {
+  const box = $('popup-parents');
+  if (!session.loggedIn) {
+    box.innerHTML = '<p class="hint">Log in as a teacher to see parent contact details.</p>';
+    return;
+  }
+  try {
+    const p = await getJson('/api/parent?roll=' + encodeURIComponent(roll));
+    box.innerHTML = p.hasDetails ? `
+      <h3 style="margin-top:16px">Parent / guardian</h3>
+      <div class="modal-summary">
+        <div>Father<strong>${esc(p.fatherName)}</strong></div>
+        <div>Mother<strong>${esc(p.motherName)}</strong></div>
+        <div>Phone<strong>${esc(p.parentPhone)}</strong></div>
+        <div>Alternate<strong>${esc(p.alternatePhone || '-')}</strong></div>
+      </div>
+      ${phoneLink(p.parentPhone)}`
+      : '<p class="hint">No parent details entered yet. Add them on the Parent Contacts page.</p>';
+  } catch (e) { box.innerHTML = ''; }
+}
+
+async function loadParents() {
+  $('parents-locked').classList.toggle('hidden', session.loggedIn);
+  $('parents-body').classList.toggle('hidden', !session.loggedIn);
+  if (!session.loggedIn) return;
+  if (pendingParentSearch) { $('parent-search').value = pendingParentSearch; pendingParentSearch = null; }
+  await searchParents();
+}
+
+async function searchParents() {
+  const q = $('parent-search').value.trim();
+  const rows = await getJson('/api/parents/search?q=' + encodeURIComponent(q));
+  $('parent-rows').innerHTML = rows.length ? rows.map((p) => `
+    <tr>
+      <td>${esc(p.rollNo)}</td><td>${esc(p.name)}</td>
+      <td>${p.hasDetails ? esc(p.fatherName) : '<span class="hint">not entered</span>'}</td>
+      <td>${p.hasDetails ? esc(p.motherName) : '-'}</td>
+      <td>${p.hasDetails ? esc(p.parentPhone) : '-'}</td>
+      <td>${p.alternatePhone ? esc(p.alternatePhone) : '-'}</td>
+      <td class="actions">
+        <button class="link-btn" data-edit-parent="${esc(p.rollNo)}">${p.hasDetails ? 'Edit' : 'Add'}</button>
+        ${p.hasDetails ? phoneLink(p.parentPhone) : ''}
+      </td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">No student found.</td></tr>';
+}
+
+let parentSearchTimer;
+$('parent-search').addEventListener('input', () => {
+  clearTimeout(parentSearchTimer);
+  parentSearchTimer = setTimeout(() => safely(searchParents), 250);
+});
+
+$('parent-rows').addEventListener('click', (event) => {
+  const b = event.target.closest('[data-edit-parent]');
+  if (b) safely(() => openParentEditor(b.dataset.editParent));
+});
+
+async function openParentEditor(roll) {
+  const p = await getJson('/api/parent?roll=' + encodeURIComponent(roll));
+  $('modal-content').innerHTML = `
+    <h2>Parent details &ndash; ${esc(p.name)}</h2>
+    <div class="modal-meta">Roll number ${esc(p.rollNo)}</div>
+    <form id="parent-form">
+      <div class="form-row">
+        <label>Father's name <input id="pf-father" required maxlength="40" value="${esc(p.fatherName || '')}"></label>
+        <label>Mother's name <input id="pf-mother" required maxlength="40" value="${esc(p.motherName || '')}"></label>
+      </div>
+      <div class="form-row">
+        <label>Parent / guardian phone <input id="pf-phone" required maxlength="15" inputmode="tel" value="${esc(p.parentPhone || '')}"></label>
+        <label>Alternate phone (optional) <input id="pf-alt" maxlength="15" inputmode="tel" value="${esc(p.alternatePhone || '')}"></label>
+      </div>
+      <button class="btn" type="submit">Save parent details</button>
+    </form>`;
+  $('modal').classList.remove('hidden');
+  $('parent-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    safely(async () => {
+      const r = await postJson('/api/parent/save', { roll, father: $('pf-father').value, mother: $('pf-mother').value,
+        phone: $('pf-phone').value, alternate: $('pf-alt').value });
+      toast(r.message);
+      closeModal();
+      await searchParents();
+    });
+  });
+}
+
+// ======================= low attendance alerts =======================
+
+async function loadAlerts() {
+  $('alerts-locked').classList.toggle('hidden', session.loggedIn);
+  $('alerts-body').classList.toggle('hidden', !session.loggedIn);
+  if (!session.loggedIn) return;
+  const subjects = await getJson('/api/subjects');
+  const chosen = $('alert-subject').value;
+  $('alert-subject').innerHTML = '<option value="">All subjects</option>' +
+    subjects.map((s) => `<option>${esc(s.name)}</option>`).join('');
+  $('alert-subject').value = chosen;
+  await refreshAlerts();
+}
+
+async function refreshAlerts() {
+  const q = encodeURIComponent($('alert-search').value.trim());
+  const subject = encodeURIComponent($('alert-subject').value);
+  const d = await getJson(`/api/alerts?q=${q}&subject=${subject}`);
+  $('al-students').textContent = d.totalStudents;
+  $('al-count').textContent = d.totalAlerts;
+  $('al-required').textContent = d.threshold + '%';
+  if (document.activeElement !== $('threshold-input')) $('threshold-input').value = d.threshold;
+  $('alert-rows').innerHTML = d.alerts.length ? d.alerts.map((a) => `
+    <tr>
+      <td><strong>${esc(a.name)}</strong><br><small>Roll ${esc(a.rollNo)}</small></td>
+      <td>${esc(a.subject)}</td>
+      <td class="low">${a.attendance.toFixed(1)}%</td>
+      <td>${a.required.toFixed(0)}%</td>
+      <td><span class="shortage">&#9888; ${esc(a.status)}</span><br><small>short by ${a.shortage.toFixed(1)} points</small></td>
+      <td>${a.hasParent ? esc(a.fatherName) + '<br><small>' + esc(a.motherName) + '</small>' : '-'}</td>
+      <td>${a.hasParent ? esc(a.parentPhone) : '<small>not entered</small>'}</td>
+      <td class="actions">
+        <button class="link-btn" data-profile="${esc(a.rollNo)}">Profile</button>
+        ${a.hasParent ? phoneLink(a.parentPhone) : `<button class="link-btn" data-add-parent="${esc(a.rollNo)}">Add parent</button>`}
+      </td>
+    </tr>`).join('')
+    : `<tr><td colspan="8" class="empty">${d.totalAlerts ? 'No alert matches your search.' : 'Nobody is below the required attendance.'}</td></tr>`;
+}
+
+let alertTimer;
+$('alert-search').addEventListener('input', () => {
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => safely(refreshAlerts), 250);
+});
+$('alert-subject').addEventListener('change', () => safely(refreshAlerts));
+$('alert-rows').addEventListener('click', (event) => {
+  const b = event.target.closest('button');
+  if (!b) return;
+  if (b.dataset.profile) safely(() => openStudent(b.dataset.profile));
+  if (b.dataset.addParent) safely(() => openParentEditor(b.dataset.addParent));
+});
+$('threshold-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  safely(async () => {
+    toast((await postJson('/api/settings/attendance', { threshold: $('threshold-input').value })).message);
+    await refreshAlerts();
+    refreshAlertBadge();
+  });
+});
+
+// ======================= performance analytics =======================
+
+async function loadAnalytics() {
+  $('pa-subjects').innerHTML = '<tr><td colspan="7" class="loading"><span class="spinner"></span> Calculating...</td></tr>';
+  const d = await getJson('/api/analytics/performance');
+  const any = d.studentsWithMarks > 0;
+  $('pa-average').textContent = any ? d.classAverage.toFixed(1) + '%' : '-';
+  $('pa-passfail').textContent = any ? d.passed + ' / ' + d.failed : '-';
+  $('pa-attendance').textContent = any ? d.averageAttendance.toFixed(1) + '%' : '-';
+  $('pa-highlow').textContent = any ? d.highest.toFixed(1) + ' / ' + d.lowest.toFixed(1) : '-';
+  const maxG = Math.max(1, ...d.grades.map((g) => g.count));
+  $('pa-grades').innerHTML = d.grades.length ? d.grades.map((g) => `
+    <div class="bar-row"><span class="bar-label">${gradeBadge(g.grade)}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${g.count / maxG * 100}%"></div></div>
+    <span class="bar-value">${g.count}</span></div>`).join('') : '<div class="empty">No marks yet.</div>';
+  const maxB = Math.max(1, ...d.attendanceBands.map((b) => b.count));
+  $('pa-bands').innerHTML = d.attendanceBands.length ? d.attendanceBands.map((b) => `
+    <div class="bar-row"><span class="bar-label" title="${esc(b.band)}">${esc(b.band)}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${b.count / maxB * 100}%"></div></div>
+    <span class="bar-value">${b.count}</span></div>`).join('') : '<div class="empty">No attendance yet.</div>';
+  $('pa-subjects').innerHTML = d.subjects.length ? d.subjects.map((s) => `
+    <tr><td>${esc(s.subject)}</td><td>${s.students}</td><td>${s.average.toFixed(1)}</td><td>${s.highest.toFixed(1)}</td>
+    <td>${s.lowest.toFixed(1)}</td><td>${esc(s.topper)}</td><td>${esc(s.students_list)}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="empty">No marks entered yet.</td></tr>';
+  await runStudentQuery();
+}
+
+async function runStudentQuery() {
+  const params = new URLSearchParams({ q: $('pq-text').value, grade: $('pq-grade').value,
+    minPct: $('pq-min').value, sort: $('pq-sort').value, limit: $('pq-limit').value });
+  const d = await getJson('/api/analytics/students?' + params);
+  const keep = $('pq-grade').value;
+  $('pq-grade').innerHTML = '<option value="">All</option>' + d.grades.map((g) => `<option>${esc(g)}</option>`).join('');
+  $('pq-grade').value = keep;
+  $('pq-hint').textContent = `${d.matches} student(s) match. Topper: ${d.topper}.`;
+  $('pq-rows').innerHTML = d.students.length ? d.students.map((s) => `
+    <tr><td>${esc(s.rollNo)}</td><td>${esc(s.name)}</td><td>${s.percentage.toFixed(2)}%</td>
+    <td>${s.attendance.toFixed(1)}%</td><td>${gradeBadge(s.grade)}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No student matches.</td></tr>';
+}
+['pq-text', 'pq-min'].forEach((id) => $(id).addEventListener('input', () => safely(runStudentQuery)));
+['pq-grade', 'pq-sort', 'pq-limit'].forEach((id) => $(id).addEventListener('change', () => safely(runStudentQuery)));
+
+// ======================= background tasks =======================
+
+let taskTimer = null;
+function stopTaskPolling() { if (taskTimer) { clearInterval(taskTimer); taskTimer = null; } }
+
+async function loadTasks() {
+  $('tasks-locked').classList.toggle('hidden', session.loggedIn);
+  await refreshTasks();
+  stopTaskPolling();
+  taskTimer = setInterval(() => safely(refreshTasks), 2000);   // the page keeps itself up to date
+  loadDbInfo();
+}
+
+async function refreshTasks() {
+  const d = await getJson('/api/tasks');
+  $('tk-active').textContent = d.counts.queued + ' / ' + d.counts.running;
+  $('tk-done').textContent = d.counts.completed;
+  $('tk-failed').textContent = d.counts.failed;
+  $('tk-queue').textContent = d.queue.size + '/' + d.queue.capacity;
+  $('tk-pool').textContent = `Thread pool: ${d.pool.size} worker threads, ${d.pool.active} busy, ${d.pool.completed} tasks done.`;
+  $('tk-queue-info').textContent = `Report queue: ${d.queue.produced} produced, ${d.queue.consumed} consumed by ${d.queue.consumers} consumer threads.`;
+  $('tk-scheduler').textContent = d.scheduler.periodSeconds
+    ? `Automatic scan every ${d.scheduler.periodSeconds} s (${d.scheduler.runs} run(s) so far).` : 'Automatic scan is off.';
+  $('task-rows').innerHTML = d.tasks.length ? d.tasks.map((t) => `
+    <tr>
+      <td>${esc(t.id)}</td>
+      <td>${esc(t.type)}<br><small>${esc(t.mechanism)}</small></td>
+      <td>${esc(t.thread)}</td>
+      <td><span class="pill ${esc(t.status)}">${t.status === 'RUNNING' ? '<span class="spinner"></span> ' : ''}${esc(t.status)}</span></td>
+      <td>${esc(t.submitted)}${t.durationMs >= 0 ? '<br><small>' + t.durationMs + ' ms</small>' : ''}</td>
+      <td>${esc(t.result || '')}</td>
+      <td>${t.file ? `<a href="/api/tasks/file?id=${esc(t.id)}">Download</a>` : ''}</td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">No tasks yet. Start one above.</td></tr>';
+  labelTables($('task-rows').closest('table').parentElement);
+}
+
+async function loadDbInfo() {
+  if (!session.loggedIn) { $('db-info').textContent = 'Log in to see database details.'; return; }
+  try {
+    const d = await getJson('/api/db/info');
+    $('db-info').innerHTML = d.connected ? `
+      <p><strong>${esc(d.product)} ${esc(d.productVersion)}</strong> &middot; driver ${esc(d.driver)} ${esc(d.driverVersion)} &middot; JDBC ${d.jdbcMajor}</p>
+      <div class="table-wrap"><table class="mini-table"><thead><tr><th>Table</th><th>Rows</th><th>Columns</th></tr></thead>
+      <tbody>${d.tables.map((t) => `<tr><td>${esc(t.name)}</td><td>${t.rows}</td><td>${esc(t.columns)}</td></tr>`).join('')}</tbody></table></div>`
+      : esc(d.message);
+  } catch (e) { $('db-info').textContent = e.message; }
+}
+
+document.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => safely(async () => {
+  toast((await postJson('/api/tasks/' + b.dataset.task, {})).message);
+  await refreshTasks();
+})));
+$('task-queue-report').addEventListener('click', () => safely(async () => {
+  toast((await postJson('/api/tasks/report', { type: $('task-report-type').value })).message);
+  await refreshTasks();
+}));
+$('task-direct-report').addEventListener('click', () => safely(async () => {
+  toast((await postJson('/api/tasks/report-direct', { type: $('task-report-type').value })).message);
+  await refreshTasks();
+}));
+$('task-schedule-on').addEventListener('click', () => safely(async () => {
+  toast((await postJson('/api/tasks/schedule', { seconds: $('task-seconds').value })).message);
+  await refreshTasks();
+}));
+$('task-schedule-off').addEventListener('click', () => safely(async () => {
+  toast((await postJson('/api/tasks/schedule', { enable: '0' })).message);
+  await refreshTasks();
+}));
+
+// ======================= backup and import =======================
+
+$('backup-btn').addEventListener('click', () => safely(async () => {
+  toast((await postJson('/api/backup', {})).message);
+}));
+
+function readFileText(input) {
+  return new Promise((resolve, reject) => {
+    const file = input.files[0];
+    if (!file) { reject(new Error('Choose a file first.')); return; }
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Could not read the file.'));
+    reader.readAsText(file);
+  });
+}
+
+async function runImport(url, input) {
+  const result = await postJson(url, { content: await readFileText(input) });
+  toast(result.message);
+  const box = $('import-result');
+  box.textContent = result.message + (result.errors.length ? '\n\nRejected lines:\n' + result.errors.join('\n') : '');
+  box.classList.remove('hidden');
+}
+$('import-students-btn').addEventListener('click', () => safely(() => runImport('/api/import/students', $('import-students-file'))));
+$('import-marks-btn').addEventListener('click', () => safely(() => runImport('/api/import/marks', $('import-marks-file'))));
+
+// ======================= start =======================
+
+// the session is checked first, so every page knows whether the teacher is logged in
+refreshSession().then(() => { showPage(pageFromHash()); refreshAlertBadge(); });

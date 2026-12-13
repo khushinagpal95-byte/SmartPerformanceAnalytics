@@ -1,0 +1,390 @@
+Build complete.
+=== AnalyticsTests ===
+  PASS  total = 60 + 18 + 9
+  PASS  assessment above 70 rejected
+  PASS  90 -> O
+  PASS  89.99 -> A+
+  PASS  40 -> C
+  PASS  39.9 -> F
+  PASS  total = 145
+  PASS  average = 72.5
+  PASS  first is Alice rank 1
+  PASS  Bob and Carl share rank 2
+  PASS  average 60
+  PASS  topper is Ann
+  PASS  pass percentage 50
+  PASS  duplicate roll rejected
+  PASS  unknown roll -> StudentNotFoundException
+  PASS  valid roll
+  PASS  invalid roll with space
+  PASS  name with comma rejected
+  PASS  subject normalised
+  PASS  non-numeric rejected
+  PASS  new subject added
+  PASS  duplicate subject refused
+  PASS  entering marks registers the subject
+  PASS  students counted per subject
+  PASS  removing a subject removes the marks
+  PASS  marks removed
+  PASS  removing again returns false
+  PASS  student renamed
+  PASS  no reason for a good student
+  PASS  low attendance flagged
+  PASS  failed subject flagged
+  PASS  pass percentage 50
+  PASS  student reloaded from CSV
+  PASS  marks reloaded
+  PASS  subjects reloaded
+
+Passed: 35  Failed: 0
+=== IntegrationTest ===
+Server started at http://localhost:42215 (temporary data folder)
+  PASS  home page served at /
+  PASS  home page links to the dashboard
+  PASS  dashboard.html served
+  PASS  dashboard has the attendance section
+  PASS  site.js served
+  PASS  home.js served
+  PASS  favicon.svg served
+  PASS  style.css served
+  PASS  app.js served
+  PASS  unknown file gives 404
+  PASS  path traversal blocked
+  PASS  dashboard starts empty
+  PASS  report refused when no marks
+  PASS  add student
+  PASS  add second student
+  PASS  add third student
+  PASS  duplicate roll -> 409
+  PASS  invalid name -> 400
+  PASS  invalid roll -> 400
+  PASS  add subject
+  PASS  add second subject
+  PASS  duplicate subject -> 400
+  PASS  marks total = 60 + 18 + 9 = 87
+  PASS  grade for 87 is A+
+  PASS  marks above maximum -> 400
+  PASS  non-numeric marks -> 400
+  PASS  marks for unknown student -> 404
+  PASS  rejected marks did not change anything
+  PASS  student total = 87 + 73 = 160
+  PASS  student percentage = 80
+  PASS  student overall grade A+
+  PASS  ranking: CU2 is rank 1
+  PASS  ranking: CU1 is rank 2
+  PASS  ranking: CU3 is rank 3
+  PASS  Java average = (87 + 100 + 31) / 3 = 72.67
+  PASS  Mathematics topper is Bhavya
+  PASS  dashboard: 3 students, 2 subjects
+  PASS  dashboard: Chirag flagged (low attendance, failing)
+  PASS  dashboard: pass percentage 66.67
+  PASS  class report text
+  PASS  student report text
+  PASS  CSV has header and rows
+  PASS  CSV download header
+  PASS  rename student
+  PASS  remove one marks entry
+  PASS  removing it twice -> 400
+  PASS  ranking now has 2 students
+  PASS  request from another website blocked (403)
+  PASS  after restart: students still there
+  PASS  after restart: marks still there
+  PASS  after restart: subjects still there
+  PASS  after restart: removed marks stay removed
+  PASS  blocked student was never saved
+  PASS  delete subject
+  PASS  subject gone from student
+  PASS  sample data loads
+  PASS  sample ranking has Diya first
+
+Passed: 57  Failed: 0
+=== FeatureTests ===
+  PASS  valid phone 10 digits
+  PASS  valid phone with +91 and spaces/hyphens
+  PASS  short phone rejected
+  PASS  letters in phone rejected
+  PASS  normalizePhone strips spaces and hyphens
+  PASS  invalid father name rejected
+  PASS  invalid parent phone rejected
+  PASS  optional alternate phone may be empty
+  PASS  phone is stored normalized
+  PASS  new student has no parent details
+  PASS  copy keeps parent details
+  PASS  existing marks logic still works with parents
+  PASS  parent details survive a restart (CSV)
+  PASS  alternate phone stays empty
+  PASS  student without parents stays without
+  PASS  files written by the OLD version (no parents.csv) still load
+  PASS  parent details updated
+  PASS  marks untouched by parent update
+  PASS  update for unknown student -> StudentNotFoundException
+  PASS  save failure is reported as DataStorageException
+  PASS  after a failed save the old parent details are restored
+  PASS  6 subject alerts in the sample data
+  PASS  2 different students affected
+  PASS  lowest attendance first
+  PASS  alert has required %, status and shortage
+  PASS  alert carries parent details
+  PASS  student exactly on 75% is NOT an alert
+  PASS  74.9% is an alert
+  PASS  alert shows the percentage (60), not the marks (6)
+  PASS  80% attendance gives no alert although the marks (8) are below 75
+  PASS  search by student name
+  PASS  search by roll number
+  PASS  search by father's name
+  PASS  filter by subject
+  PASS  subject + text together
+  PASS  default threshold is 75
+  PASS  threshold saved to a file and reloaded
+  PASS  threshold above 100 rejected
+  PASS  changed threshold changes the alerts
+  PASS  generic repository stores and gets by id
+  PASS  add() refuses a duplicate id
+  PASS  findAll is sorted by id
+  PASS  findWhere with Predicate
+  PASS  mapAll with Function
+  PASS  same class works for Integer ids and Strings
+  PASS  wildcards: Collection<Student> into Repository<Person>, and out to List<Object>
+  PASS  bounded generic method maxOf (Integer)
+  PASS  bounded generic method minOf (String)
+  PASS  maxOf of empty list is empty
+  PASS  firstOr returns fallback
+  PASS  lambda comparator == anonymous comparator
+  PASS  filter() + Predicate
+  PASS  sorted() by percentage: Diya first
+  PASS  limit() gives top 2
+  PASS  skip() pages
+  PASS  distinct() + map(): grades
+  PASS  count() equals loop version
+  PASS  max(): topper is Diya
+  PASS  min(): lowest is Rohan
+  PASS  findFirst() on failing students
+  PASS  anyMatch(): nobody below 0%
+  PASS  reduce(): sum of percentages
+  PASS  Consumer receives each selected student
+  PASS  Supplier gives the fallback for an empty class
+  PASS  Function turns a student into text
+  PASS  empty collection gives empty Optional
+  PASS  toList(): flatten gives 6 students x 4 subjects
+  PASS  toSet(): 4 distinct subjects
+  PASS  groupingBy + joining: names per subject
+  PASS  summarizingDouble: count per subject
+  PASS  summarizingDouble: max >= average >= min
+  PASS  partitioningBy + counting: pass + fail = 6
+  PASS  partitioningBy returns the students too
+  PASS  groupingBy + counting: attendance bands cover all records
+  PASS  below-limit band counts 6
+  PASS  maxBy / minBy per subject
+  PASS  joining(): ranked names start with the topper
+  PASS  summary text is created
+  PASS  grade counts add up to 6
+  PASS  every produced item was consumed exactly once
+  PASS  buffer counters match
+  PASS  no thread is stuck (no deadlock)
+  PASS  buffer never exceeded its capacity
+  PASS  full buffer: offer() times out
+  PASS  producer WAITS while the buffer is full
+  PASS  consumer takes the first item
+  PASS  producer continues after a consumer made room (notifyAll)
+  PASS  consumer WAITS while the buffer is empty
+  PASS  consumer continues when something is produced
+  PASS  close() wakes a waiting consumer, which gets null
+  PASS  put() after close() is refused
+  PASS  a waiting thread can be interrupted
+  PASS  all queued reports completed
+  PASS  report files exist in the reports folder
+  PASS  worker thread name recorded
+  PASS  low attendance report contains parent contact
+  PASS  producer/consumer counters
+  PASS  consumer threads stop after shutdown()
+  PASS  Callable + Future.get(): attendance result
+  PASS  Callable + Future.get(): performance result
+  PASS  Future is done after get()
+  PASS  tasks recorded for the dashboard
+  PASS  task ran on a pool thread
+  PASS  three parallel Callables return together
+  PASS  Runnable task wrote a report file
+  PASS  a fixed thread pool of 3 reuses its threads
+  PASS  shutdown() + awaitTermination() stop the pool
+  PASS  a stopped pool rejects new tasks
+  PASS  schedule(): task runs after the delay
+  PASS  scan interval below 5 s is rejected
+  PASS  periodic scan is configured
+  PASS  periodic scan can be stopped
+  PASS  snapshot does not change when the live data changes
+  PASS  synchronized StudentManager survives 4 threads editing + snapshotting
+  PASS  FileOutputStream/FileInputStream round trip (UTF-8)
+  PASS  FileWriter/BufferedWriter + FileReader/BufferedReader
+  PASS  byte-stream copy keeps the content
+  PASS  missing file -> IOException (and nothing is left open)
+  PASS  StreamTokenizer: 2 good lines imported
+  PASS  StreamTokenizer: 3 bad lines rejected with messages
+  PASS  error message names the line
+  PASS  imported marks are stored
+  PASS  quoted subject with a space is read
+  PASS  export has header + 6 students
+  PASS  export contains parent data
+  PASS  import: 2 added
+  PASS  import: existing student's parents updated
+  PASS  import: 3 invalid lines rejected
+  PASS  import keeps name of the existing student
+  PASS  import keeps marks of the existing student
+  PASS  import updated parent details of the existing student
+  PASS  imported student has parent details
+  PASS  roll numbers are upper-cased
+  PASS  right password logs in
+  PASS  user name is not case sensitive
+  PASS  wrong password refused
+  PASS  unknown user refused
+  PASS  admin role
+  PASS  session token authenticates
+  PASS  garbage token does not
+  PASS  token is long and random
+  PASS  logout invalidates the session
+  PASS  5 wrong passwords lock the user
+  PASS  locked user cannot log in even with the right password
+  PASS  default passwords are detected
+
+Passed: 145  Failed: 0
+=== JdbcMockTests ===
+  [database] Applied migration V1: Original tables: students, subjects, marks
+  [database] Applied migration V2: Add parent_details table (one row per student)
+  PASS  migration V1 recorded
+  PASS  migration V2 creates parent_details
+  PASS  parent_details has foreign key to students
+  PASS  no table is ever dropped
+  PASS  each migration is committed
+  PASS  already applied migrations are skipped
+  PASS  auto-commit switched off
+  PASS  subject inserted with PreparedStatement
+  PASS  student inserted with bound values
+  PASS  marks inserted with bound numbers
+  PASS  parent details inserted (NULL alternate phone)
+  PASS  exactly one COMMIT
+  PASS  no ROLLBACK when everything works
+  PASS  no DELETE FROM students (old data is preserved)
+  [database] Applied migration V1: Original tables: students, subjects, marks
+  [database] Applied migration V2: Add parent_details table (one row per student)
+  PASS  existing student is UPDATED, not inserted
+  PASS  existing marks are UPDATED
+  PASS  existing parent details are UPDATED
+  PASS  removed student is DELETED by key
+  PASS  still one transaction
+  [database] Applied migration V1: Original tables: students, subjects, marks
+  [database] Applied migration V2: Add parent_details table (one row per student)
+  [database] rolling back: SQLState=23000, ErrorCode=1062, Message=simulated failure
+  PASS  failure becomes DataStorageException
+  PASS  message contains SQLState and error code
+  PASS  ROLLBACK was called
+  PASS  COMMIT was never called
+  PASS  connection is closed (try-with-resources)
+  [database] Applied migration V1: Original tables: students, subjects, marks
+  [database] Applied migration V2: Add parent_details table (one row per student)
+  PASS  two Student objects created from rows
+  PASS  marks attached to the right student
+  PASS  parent details attached
+  PASS  student without parent row has none
+  PASS  alternate phone mapped
+  [database] Applied migration V1: Original tables: students, subjects, marks
+  [database] Applied migration V2: Add parent_details table (one row per student)
+  PASS  dangerous text is only a parameter value, never part of the SQL
+
+Passed: 30  Failed: 0
+=== FeatureIntegrationTest ===
+  PASS  existing: students list is public
+  PASS  existing: ranking is public
+  PASS  existing: add student without parents is public
+  PASS  dashboard shows the number of low-attendance students (count only)
+  PASS  no phone number or parent name in any public answer
+  PASS  GET /api/parents needs login (401)
+  PASS  GET /api/parents/search?q=a needs login (401)
+  PASS  GET /api/parent?roll=S101 needs login (401)
+  PASS  GET /api/alerts needs login (401)
+  PASS  GET /api/db/info needs login (401)
+  PASS  GET /api/export/students.csv needs login (401)
+  PASS  GET /api/export/attendance.csv needs login (401)
+  PASS  GET /api/export/lowattendance.csv needs login (401)
+  PASS  GET /api/export/performance.txt needs login (401)
+  PASS  GET /api/tasks/file?id=T0001 needs login (401)
+  PASS  POST /api/parent/save needs login (401)
+  PASS  POST /api/tasks/attendance-analysis needs login (401)
+  PASS  POST /api/tasks/performance-calc needs login (401)
+  PASS  POST /api/tasks/report needs login (401)
+  PASS  POST /api/tasks/schedule needs login (401)
+  PASS  POST /api/import/students needs login (401)
+  PASS  POST /api/import/marks needs login (401)
+  PASS  POST /api/backup needs login (401)
+  PASS  POST /api/settings/attendance needs login (401)
+  PASS  registering with parent fields needs login
+  PASS  ...and the student was not created
+  PASS  session: not logged in
+  PASS  wrong password -> 401
+  PASS  login ok
+  PASS  cookie is HttpOnly and SameSite=Strict
+  PASS  session: logged in
+  PASS  login from another website is blocked (403)
+  PASS  logged in: parent list has names and phones
+  PASS  search by student name
+  PASS  search by roll number
+  PASS  search finds nobody for nonsense
+  PASS  single parent record
+  PASS  unknown student -> 404
+  PASS  update parent details
+  PASS  update stored (phone normalized, alternate empty)
+  PASS  invalid phone -> 400
+  PASS  invalid father name -> 400
+  PASS  invalid update did not change the data
+  PASS  add parents to a student that had none
+  PASS  register student + parents in one request
+  PASS  registered with parents
+  PASS  duplicate roll with parents -> 409
+  PASS  invalid parent data at registration -> 400 and no student
+  PASS  parent details were stored permanently
+  PASS  existing marks survived all the parent updates
+  PASS  alerts: 6 alerts, 2 students, threshold 75
+  PASS  alert has student, roll, subject, %, required, status
+  PASS  alert has father, mother and phone
+  PASS  alerts: filter by subject
+  PASS  alerts: search by parent name
+  PASS  threshold can be changed
+  PASS  changed threshold -> more alerts
+  PASS  public settings show the threshold
+  PASS  invalid threshold -> 400
+  PASS  deleting a student removes its alerts and parent data
+  PASS  analytics: collectors report
+  PASS  analytics: stream query with limit
+  PASS  analytics: filter by grade and minimum %
+  PASS  start attendance analysis
+  PASS  start performance calculation
+  PASS  queue a low attendance report
+  PASS  queue a class report
+  PASS  thread pool report
+  PASS  unknown report type -> 400
+  PASS  all tasks COMPLETED
+  PASS  task list shows mechanism and thread
+  PASS  queue counters
+  PASS  generated report can be downloaded (logged in)
+  PASS  report file lies inside the reports folder
+  PASS  path traversal through the task id is impossible
+  PASS  start the scheduler
+  PASS  scheduler interval below 5 s -> 400
+  PASS  stop the scheduler
+  PASS  students.csv download
+  PASS  attendance.csv has every student-subject
+  PASS  lowattendance.csv has parent columns
+  PASS  performance report export
+  PASS  student import: 2 added, 1 rejected
+  PASS  imported parent details readable
+  PASS  a backup was made before the import
+  PASS  import of an empty file -> 400
+  PASS  marks import via StreamTokenizer
+  PASS  imported marks appear in alerts (60% < 75%)
+  PASS  manual backup
+  PASS  db info in CSV mode
+  PASS  logout
+  PASS  after logout parent data is locked again
+
+Passed: 92  Failed: 0
+=== JdbcLiveTest ===
+SKIPPED: no -Ddb.url given, so no real MySQL test was run. (See the comment at the top of this file.)
+ALL TESTS PASSED

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher Dashboard - Smart Performance Analytics</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-nav="dashboard">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-overview" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol><symbol id="i-students" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol><symbol id="i-subjects" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol><symbol id="i-marks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-attendance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol><symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol><symbol id="i-parents" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol><symbol id="i-alerts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-ranking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-reports" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol></defs></svg>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="Smart Performance Analytics - home">
+      <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect class="logo-bg" width="32" height="32" rx="8"/>
+        <rect class="logo-bar" x="7" y="16" width="4" height="9" rx="1"/>
+        <rect class="logo-bar" x="14" y="10" width="4" height="15" rx="1"/>
+        <rect class="logo-bar-accent" x="21" y="6" width="4" height="19" rx="1"/>
+      </svg>
+      <span class="brand-text"><strong>Smart Performance</strong><small>Analytics Tool</small></span>
+    </a>
+
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main menu">
+      <a href="index.html" data-nav="home">Home</a>
+      <a href="dashboard.html#overview" data-nav="dashboard">Dashboard</a>
+      <span class="auth-box" id="auth-box">
+        <span class="auth-user hidden" id="auth-user"></span>
+        <button class="btn btn-small" id="login-btn" type="button">Teacher login</button>
+        <button class="btn btn-small btn-outline hidden" id="logout-btn" type="button">Log out</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<div class="dash-layout">
+<aside class="sidebar" id="sidebar" aria-label="Dashboard sections">
+  <a class="side-link" href="#overview" data-side="overview"><svg class="ico"><use href="#i-overview"/></svg><span>Overview</span></a>
+  <a class="side-link" href="#students" data-side="students"><svg class="ico"><use href="#i-students"/></svg><span>Student Management</span></a>
+  <a class="side-link" href="#subjects" data-side="subjects"><svg class="ico"><use href="#i-subjects"/></svg><span>Subject Management</span></a>
+  <a class="side-link" href="#marks" data-side="marks"><svg class="ico"><use href="#i-marks"/></svg><span>Marks &amp; Assessments</span></a>
+  <a class="side-link" href="#attendance" data-side="attendance"><svg class="ico"><use href="#i-attendance"/></svg><span>Attendance Management</span></a>
+  <a class="side-link" href="#analytics" data-side="analytics"><svg class="ico"><use href="#i-analytics"/></svg><span>Performance Analytics</span></a>
+  <a class="side-link" href="#parents" data-side="parents"><svg class="ico"><use href="#i-parents"/></svg><span>Parent Contacts</span></a>
+  <a class="side-link" href="#alerts" data-side="alerts"><svg class="ico"><use href="#i-alerts"/></svg><span>Low Attendance Alerts</span><span class="side-badge hidden" id="alert-badge">0</span></a>
+  <a class="side-link" href="#ranking" data-side="ranking"><svg class="ico"><use href="#i-ranking"/></svg><span>Student Rankings</span></a>
+  <a class="side-link" href="#reports" data-side="reports"><svg class="ico"><use href="#i-reports"/></svg><span>Reports &amp; Export</span></a>
+  <a class="side-link" href="#tasks" data-side="tasks"><svg class="ico"><use href="#i-tasks"/></svg><span>Background Tasks</span></a>
+</aside>
+<main class="content">
+  <div id="toast" class="toast hidden" role="status"></div>
+  <div class="status-bar">Storage: <strong id="storage-label">...</strong></div>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <section id="page-overview" class="page active">
+    <h1>Class Overview</h1>
+
+    <a id="alert-banner" class="banner alert-banner hidden" href="#alerts">
+      <svg class="ico"><use href="#i-alerts"/></svg>
+      <span id="alert-banner-text"></span> <strong>View Low Attendance Alerts &rarr;</strong>
+    </a>
+
+    <div id="empty-banner" class="banner hidden">
+      No student data yet. Add students and marks, or
+      <button class="btn btn-small" id="load-sample-overview">load sample data</button>
+      to see how the dashboard works.
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><span class="stat-label">Students</span><span class="stat-value" id="stat-students">0</span></div>
+      <div class="stat-card"><span class="stat-label">Subjects</span><span class="stat-value" id="stat-subjects">0</span></div>
+      <div class="stat-card"><span class="stat-label">Class average</span><span class="stat-value" id="stat-average">0%</span></div>
+      <div class="stat-card"><span class="stat-label">Pass percentage</span><span class="stat-value" id="stat-pass">0%</span></div>
+      <div class="stat-card stat-warn"><span class="stat-label">Below required attendance</span><span class="stat-value" id="stat-lowatt">0</span></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Top performers</h2>
+        <div id="top-list"></div>
+      </div>
+      <div class="card">
+        <h2>Grade distribution</h2>
+        <div id="grade-bars"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Subject averages</h2>
+        <div id="subject-bars"></div>
+      </div>
+      <div class="card">
+        <h2>Needs attention</h2>
+        <p class="hint" id="attention-hint"></p>
+        <div id="attention-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STUDENTS ===================== -->
+  <section id="page-students" class="page">
+    <h1>Students</h1>
+
+    <div class="card">
+      <h2>Register a student</h2>
+      <form id="student-form" class="form-row">
+        <label>Roll number
+          <input id="new-roll" placeholder="e.g. CU2501" maxlength="15" required>
+        </label>
+        <label>Full name
+          <input id="new-name" placeholder="e.g. Asha Rao" maxlength="40" required>
+        </label>
+        <button class="btn" type="submit">Add student</button>
+        <fieldset class="parent-fields">
+          <legend>Parent / guardian details <small>(optional &ndash; teachers must be logged in to save them)</small></legend>
+          <label>Father's name <input id="new-father" maxlength="40" placeholder="e.g. Rajesh Sharma"></label>
+          <label>Mother's name <input id="new-mother" maxlength="40" placeholder="e.g. Sunita Sharma"></label>
+          <label>Parent phone <input id="new-phone" maxlength="15" inputmode="tel" placeholder="10-13 digits"></label>
+          <label>Alternate phone <small>(optional)</small> <input id="new-alt" maxlength="15" inputmode="tel"></label>
+        </fieldset>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>All students</h2>
+        <input id="student-search" class="search" placeholder="Search by roll no. or name...">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Roll No</th><th>Name</th><th>Subjects</th><th>Total</th><th>Percentage</th><th>Attendance</th><th>Grade</th><th>Rank</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="student-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SUBJECTS ===================== -->
+  <section id="page-subjects" class="page">
+    <h1>Subjects</h1>
+    <div class="card">
+      <h2>Add a subject</h2>
+      <form id="subject-form" class="form-row">
+        <label>Subject name
+          <input id="new-subject" placeholder="e.g. Programming in Java" maxlength="30" required>
+        </label>
+        <button class="btn" type="submit">Add subject</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>All subjects</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Students with marks</th><th>Actions</th></tr></thead>
+          <tbody id="subject-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ENTER MARKS ===================== -->
+  <section id="page-marks" class="page">
+    <h1>Assessments &ndash; Enter Marks</h1>
+    <div class="card">
+      <p class="hint" id="marks-hint"></p>
+      <form id="marks-form">
+        <div class="form-row">
+          <label>Student
+            <select id="marks-student" required></select>
+          </label>
+          <label>Subject
+            <select id="marks-subject" required></select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Assessment marks (0 - 70)
+            <input id="marks-assessment" type="number" min="0" max="70" step="0.5" required>
+          </label>
+          <label>Assignment score (0 - 20)
+            <input id="marks-assignment" type="number" min="0" max="20" step="0.5" required>
+          </label>
+          <label>Attendance % (0 - 100)
+            <input id="marks-attendance" type="number" min="0" max="100" step="0.5" required>
+          </label>
+          <button class="btn" type="submit">Save marks</button>
+        </div>
+      </form>
+      <p class="hint">Subject total (out of 100) = assessment (70) + assignment (20) + attendance marks (attendance % &divide; 10).
+        Selecting a student and subject that already have marks fills the form so you can correct them.</p>
+      <div id="marks-result" class="result hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="marks-table-title">Marks entered</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Assessment /70</th><th>Assignment /20</th><th>Attendance %</th><th>Total /100</th><th>Grade</th></tr></thead>
+          <tbody id="marks-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ATTENDANCE ===================== -->
+  <section id="page-attendance" class="page">
+    <h1>Attendance</h1>
+
+    <div class="stat-grid three">
+      <div class="stat-card"><span class="stat-label">Students with attendance</span><span class="stat-value" id="att-tracked">0</span></div>
+      <div class="stat-card"><span class="stat-label">Average attendance</span><span class="stat-value" id="att-average">-</span></div>
+      <div class="stat-card"><span class="stat-label">Below the limit</span><span class="stat-value" id="att-low">0</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Attendance by student</h2>
+      <p class="hint" id="att-hint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll No</th><th>Name</th><th>Subjects</th><th>Average attendance</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="attendance-rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:12px">Attendance is entered together with the marks of each subject (Assessments page).</p>
+    </div>
+  </section>
+
+  <!-- ===================== RANKING ===================== -->
+  <section id="page-ranking" class="page">
+    <h1>Class Rankings</h1>
+    <p class="page-links"><a class="btn btn-outline btn-small" href="#summary">View subject-wise summary &rarr;</a></p>
+    <div class="card">
+      <p class="hint">Ranked by overall percentage. Students with the same percentage share a rank.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Roll No</th><th>Name</th><th>Total</th><th>Percentage</th><th>Grade</th></tr></thead>
+          <tbody id="ranking-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SUBJECT SUMMARY ===================== -->
+  <section id="page-summary" class="page">
+    <h1>Subject-wise Summary</h1>
+    <p class="page-links"><a class="btn btn-outline btn-small" href="#ranking">&larr; Back to class rankings</a></p>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Students</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Pass %</th><th>Topper</th></tr></thead>
+          <tbody id="summary-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REPORTS ===================== -->
+  <section id="page-reports" class="page">
+    <h1>Reports</h1>
+    <div class="two-col">
+      <div class="card">
+        <h2>Class report</h2>
+        <p class="hint">Rank list, subject summary and grade distribution in one text file.</p>
+        <div class="button-row">
+          <button class="btn" id="preview-class">Preview</button>
+          <a class="btn btn-outline" id="download-class" href="/api/report/class?download=1">Download .txt</a>
+          <a class="btn btn-outline" id="download-csv" href="/api/export/ranking.csv?download=1">Ranking as CSV (Excel)</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Student report</h2>
+        <p class="hint">Marks, grades and attendance of one student.</p>
+        <div class="form-row">
+          <label>Student
+            <select id="report-student"></select>
+          </label>
+        </div>
+        <div class="button-row">
+          <button class="btn" id="preview-student">Preview</button>
+          <a class="btn btn-outline" id="download-student" href="#">Download .txt</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="export-card">
+      <h2>Teacher exports &amp; import</h2>
+      <p class="hint" id="export-locked">Log in as a teacher to export student, attendance and performance data (these files contain parent contact details).</p>
+      <div class="button-row">
+        <a class="btn btn-outline" href="/api/export/students.csv?download=1">Students CSV</a>
+        <a class="btn btn-outline" href="/api/export/attendance.csv?download=1">Attendance CSV</a>
+        <a class="btn btn-outline" href="/api/export/lowattendance.csv?download=1">Low attendance CSV</a>
+        <a class="btn btn-outline" href="/api/export/performance.txt?download=1">Performance report</a>
+        <button class="btn btn-outline" id="backup-btn">Create backup</button>
+      </div>
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <h3>Import students (CSV)</h3>
+          <p class="hint">Columns: rollNo,name,fatherName,motherName,parentPhone,alternatePhone. Existing students keep their name and marks; only parent details are updated.</p>
+          <input type="file" id="import-students-file" accept=".csv,.txt">
+          <button class="btn btn-small" id="import-students-btn">Import</button>
+        </div>
+        <div>
+          <h3>Import marks (text)</h3>
+          <p class="hint">One line per record: roll &quot;Subject&quot; assessment assignment attendance</p>
+          <input type="file" id="import-marks-file" accept=".txt,.csv">
+          <button class="btn btn-small" id="import-marks-btn">Import</button>
+        </div>
+      </div>
+      <pre id="import-result" class="report-preview hidden"></pre>
+    </div>
+
+    <div class="card">
+      <h2>Preview</h2>
+      <pre id="report-preview" class="report-preview">Choose "Preview" to see a report here.</pre>
+    </div>
+
+    <div class="card">
+      <h2>Demo data</h2>
+      <p class="hint">Replaces all current data with 6 sample students and 4 subjects (useful for demonstrations).</p>
+      <button class="btn btn-danger" id="load-sample">Load sample data</button>
+    </div>
+  </section>
+
+  <!-- ===================== PERFORMANCE ANALYTICS ===================== -->
+  <section id="page-analytics" class="page">
+    <h1>Performance Analytics</h1>
+    <p class="hint">Calculated in the background by three tasks running in a thread pool at the same time (Callable + Future).</p>
+    <div class="stat-grid">
+      <div class="stat-card"><span class="stat-label">Class average</span><span class="stat-value" id="pa-average">-</span></div>
+      <div class="stat-card"><span class="stat-label">Passed / Failed</span><span class="stat-value" id="pa-passfail">-</span></div>
+      <div class="stat-card"><span class="stat-label">Average attendance</span><span class="stat-value" id="pa-attendance">-</span></div>
+      <div class="stat-card"><span class="stat-label">Highest / Lowest %</span><span class="stat-value" id="pa-highlow">-</span></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><h2>Grade distribution</h2><div id="pa-grades"></div></div>
+      <div class="card"><h2>Attendance groups</h2><p class="hint">Student-subject records by attendance percentage.</p><div id="pa-bands"></div></div>
+    </div>
+    <div class="card">
+      <h2>Subject-wise report</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Subject</th><th>Students</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Topper</th><th>Students in subject</th></tr></thead>
+        <tbody id="pa-subjects"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Filter &amp; sort students</h2></div>
+      <div class="form-row">
+        <label>Search <input id="pq-text" class="search" placeholder="name or roll no."></label>
+        <label>Grade <select id="pq-grade"><option value="">All</option></select></label>
+        <label>Minimum % <input id="pq-min" type="number" min="0" max="100" step="1" placeholder="0"></label>
+        <label>Sort by <select id="pq-sort"><option value="percentage">Percentage (high to low)</option><option value="attendance">Attendance (high to low)</option><option value="name">Name</option><option value="roll">Roll number</option></select></label>
+        <label>Show <select id="pq-limit"><option value="5">Top 5</option><option value="10">Top 10</option><option value="100" selected>All</option></select></label>
+      </div>
+      <p class="hint" id="pq-hint"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Roll No</th><th>Name</th><th>Percentage</th><th>Attendance</th><th>Grade</th></tr></thead>
+        <tbody id="pq-rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ===================== PARENT CONTACTS ===================== -->
+  <section id="page-parents" class="page">
+    <h1>Parent Contact Details</h1>
+    <div id="parents-locked" class="card locked-card hidden">
+      <h2>Teacher login required</h2>
+      <p>Parent contact details are private. Please log in as a teacher or admin to view or edit them.</p>
+      <button class="btn" data-open-login>Log in</button>
+    </div>
+    <div id="parents-body" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2>Search parent contacts</h2>
+          <input id="parent-search" class="search" placeholder="Student name or roll number...">
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Roll No</th><th>Student</th><th>Father</th><th>Mother</th><th>Parent phone</th><th>Alternate</th><th>Actions</th></tr></thead>
+          <tbody id="parent-rows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LOW ATTENDANCE ALERTS ===================== -->
+  <section id="page-alerts" class="page">
+    <h1>Low Attendance Alerts</h1>
+    <div id="alerts-locked" class="card locked-card hidden">
+      <h2>Teacher login required</h2>
+      <p>This list contains parent contact numbers, so it is only shown to logged-in teachers and admins.</p>
+      <button class="btn" data-open-login>Log in</button>
+    </div>
+    <div id="alerts-body" class="hidden">
+      <div class="stat-grid three">
+        <div class="stat-card stat-warn"><span class="stat-label">Students with shortage</span><span class="stat-value" id="al-students">0</span></div>
+        <div class="stat-card"><span class="stat-label">Subject alerts</span><span class="stat-value" id="al-count">0</span></div>
+        <div class="stat-card"><span class="stat-label">Required attendance</span><span class="stat-value" id="al-required">75%</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Students below the required attendance</h2>
+          <form id="threshold-form" class="inline-form">
+            <label>Required % <input id="threshold-input" type="number" min="1" max="100" step="1" required></label>
+            <button class="btn btn-small" type="submit">Change</button>
+          </form>
+        </div>
+        <div class="form-row">
+          <label>Search <input id="alert-search" class="search" placeholder="student, roll no. or parent name"></label>
+          <label>Subject <select id="alert-subject"><option value="">All subjects</option></select></label>
+        </div>
+        <p class="hint">Uses the real attendance percentage of each subject (not the attendance marks out of 10).
+          &ldquo;Contact Parent&rdquo; only opens your phone dialer &ndash; nothing is called or sent automatically.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Student</th><th>Subject</th><th>Attendance</th><th>Required</th><th>Status</th><th>Father / Mother</th><th>Parent phone</th><th>Actions</th></tr></thead>
+          <tbody id="alert-rows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BACKGROUND TASKS ===================== -->
+  <section id="page-tasks" class="page">
+    <h1>Background Task Monitoring</h1>
+    <div class="stat-grid">
+      <div class="stat-card"><span class="stat-label">Queued / Running</span><span class="stat-value" id="tk-active">0</span></div>
+      <div class="stat-card"><span class="stat-label">Completed</span><span class="stat-value" id="tk-done">0</span></div>
+      <div class="stat-card"><span class="stat-label">Failed</span><span class="stat-value" id="tk-failed">0</span></div>
+      <div class="stat-card"><span class="stat-label">Report queue</span><span class="stat-value" id="tk-queue">0/5</span></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h2>Start a task</h2>
+        <div id="tasks-locked" class="hint hidden">Log in as a teacher to start tasks.</div>
+        <div class="button-row">
+          <button class="btn" data-task="attendance-analysis">Run attendance analysis</button>
+          <button class="btn" data-task="performance-calc">Run performance calculation</button>
+        </div>
+        <h3 style="margin-top:16px">Queue a report (producer-consumer)</h3>
+        <div class="form-row">
+          <label>Report <select id="task-report-type">
+            <option value="CLASS_REPORT">Class report</option>
+            <option value="PERFORMANCE_SUMMARY">Performance summary</option>
+            <option value="ATTENDANCE_REPORT">Attendance report</option>
+            <option value="LOW_ATTENDANCE_REPORT">Low attendance report</option></select></label>
+          <button class="btn" id="task-queue-report">Add to queue</button>
+          <button class="btn btn-outline" id="task-direct-report">Build with thread pool</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Pools &amp; scheduler</h2>
+        <p class="hint" id="tk-pool"></p>
+        <p class="hint" id="tk-queue-info"></p>
+        <div class="form-row">
+          <label>Auto-scan attendance every (seconds) <input id="task-seconds" type="number" min="5" max="3600" value="60"></label>
+          <button class="btn" id="task-schedule-on">Start</button>
+          <button class="btn btn-outline" id="task-schedule-off">Stop</button>
+        </div>
+        <p class="hint" id="tk-scheduler"></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Recent tasks</h2><span class="hint" id="tk-live">Updates every 2 seconds</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Task</th><th>Thread</th><th>Status</th><th>Time</th><th>Result</th><th>File</th></tr></thead>
+        <tbody id="task-rows"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Database (JDBC) information</h2>
+      <p class="hint">Read with DatabaseMetaData and ResultSetMetaData.</p>
+      <div id="db-info" class="hint">Log in to see database details.</div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- popup used to show one student's details -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close">&times;</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div id="login-modal" class="modal hidden">
+  <div class="modal-box small">
+    <button class="modal-close" id="login-close">&times;</button>
+    <h2>Teacher / admin login</h2>
+    <p class="hint">Needed for parent contact details, low-attendance alerts, exports and background tasks.</p>
+    <form id="login-form">
+      <label>User name <input id="login-user" autocomplete="username" required></label>
+      <label>Password <input id="login-pass" type="password" autocomplete="current-password" required></label>
+      <div id="login-error" class="form-error hidden"></div>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal hidden">
+  <div class="modal-box small">
+    <h2 id="confirm-title">Please confirm</h2>
+    <p id="confirm-text"></p>
+    <div class="button-row">
+      <button class="btn btn-danger" id="confirm-yes">Yes, delete</button>
+      <button class="btn btn-outline" id="confirm-no">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+            <rect class="logo-bg" width="32" height="32" rx="8"/>
+            <rect class="logo-bar" x="7" y="16" width="4" height="9" rx="1"/>
+            <rect class="logo-bar" x="14" y="10" width="4" height="15" rx="1"/>
+            <rect class="logo-bar-accent" x="21" y="6" width="4" height="19" rx="1"/>
+          </svg>
+          Smart Performance Analytics Tool
+        </div>
+        <p>A Java application with a web dashboard for teachers. It stores marks, assignment scores and attendance,
+          calculates totals, percentages and grades, ranks students and exports reports.</p>
+      </div>
+
+      <div>
+        <h2>Quick links</h2>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html#overview">Dashboard</a></li>
+          <li><a href="dashboard.html#students">Students</a></li>
+          <li><a href="dashboard.html#subjects">Subjects</a></li>
+          <li><a href="dashboard.html#marks">Assessments</a></li>
+          <li><a href="dashboard.html#attendance">Attendance</a></li>
+          <li><a href="dashboard.html#ranking">Rankings</a></li>
+          <li><a href="dashboard.html#summary">Subject summary</a></li>
+          <li><a href="dashboard.html#analytics">Performance analytics</a></li>
+          <li><a href="dashboard.html#alerts">Low attendance alerts</a></li>
+          <li><a href="dashboard.html#reports">Reports</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Main features</h2>
+        <ul>
+          <li>Student management</li>
+          <li>Marks management</li>
+          <li>Attendance tracking</li>
+          <li>Automatic grade calculation</li>
+          <li>Student rankings</li>
+          <li>Performance reports</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Technologies used</h2>
+        <ul class="tech-list">
+          <li>HTML</li>
+          <li>CSS</li>
+          <li>JavaScript</li>
+          <li>Java</li>
+          <li>MySQL</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      &copy; 2026 Smart Performance Analytics Tool &middot; Programming in Java (25CSE0202) project. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

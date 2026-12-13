@@ -40,6 +40,15 @@ public class SubjectRecord {
         }
     }
 
+    /** Independent copy of this record (the values were already validated, so no exception can happen). */
+    public SubjectRecord copy() {
+        try {
+            return new SubjectRecord(subject, assessmentMarks, assignmentScore, attendancePercent);
+        } catch (InvalidMarksException e) {
+            throw new IllegalStateException(e); // cannot happen
+        }
+    }
+
     public String getSubject() {
         return subject;
     }

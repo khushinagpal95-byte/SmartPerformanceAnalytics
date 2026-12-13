@@ -3,254 +3,216 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Smart Performance Analytics - Teacher Dashboard</title>
+  <title>Smart Performance Analytics Tool</title>
+  <meta name="description" content="A Java application with a web dashboard that stores student marks and attendance, calculates grades, ranks students and exports reports.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-nav="home">
 
-<aside class="sidebar">
-  <div class="brand">
-    <span class="brand-icon">&#128202;</span>
-    <div>
-      <strong>Smart Performance</strong><br>
-      <span>Analytics Tool</span>
-    </div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="Smart Performance Analytics - home">
+      <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect class="logo-bg" width="32" height="32" rx="8"/>
+        <rect class="logo-bar" x="7" y="16" width="4" height="9" rx="1"/>
+        <rect class="logo-bar" x="14" y="10" width="4" height="15" rx="1"/>
+        <rect class="logo-bar-accent" x="21" y="6" width="4" height="19" rx="1"/>
+      </svg>
+      <span class="brand-text"><strong>Smart Performance</strong><small>Analytics Tool</small></span>
+    </a>
+
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main menu">
+      <a href="index.html" data-nav="home">Home</a>
+      <a href="dashboard.html#overview" data-nav="dashboard">Dashboard</a>
+      <a href="dashboard.html#students" data-nav="students">Students</a>
+      <a href="dashboard.html#subjects" data-nav="subjects">Subjects</a>
+      <a href="dashboard.html#marks" data-nav="assessments">Assessments</a>
+      <a href="dashboard.html#attendance" data-nav="attendance">Attendance</a>
+      <a href="dashboard.html#ranking" data-nav="rankings">Rankings</a>
+      <a href="dashboard.html#reports" data-nav="reports">Reports</a>
+    </nav>
   </div>
+</header>
 
-  <nav id="nav">
-    <button data-page="overview" class="active">&#127968; Overview</button>
-    <button data-page="students">&#128101; Students</button>
-    <button data-page="subjects">&#128218; Subjects</button>
-    <button data-page="marks">&#9998; Enter Marks</button>
-    <button data-page="ranking">&#127942; Ranking</button>
-    <button data-page="summary">&#128200; Subject Summary</button>
-    <button data-page="reports">&#128196; Reports</button>
-  </nav>
+<main>
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Teacher dashboard for class performance</span>
+        <h1>Smart Performance Analytics Tool</h1>
+        <p class="lead">Marks, assignment scores and attendance usually live in separate registers and spreadsheets.
+          This tool brings them together: it checks every entry, calculates totals and grades automatically,
+          ranks the class and shows who needs attention.</p>
+        <div class="button-row">
+          <a class="btn btn-large" href="dashboard.html#overview">Get Started</a>
+          <a class="btn btn-large btn-outline" href="#features">Explore features</a>
+        </div>
+      </div>
 
-  <div class="sidebar-footer">
-    Storage:<br><strong id="storage-label">...</strong>
+      <aside class="snapshot" aria-label="Live class snapshot">
+        <h2>Live class snapshot</h2>
+        <p class="hint">Real numbers from your saved data.</p>
+        <div class="snapshot-grid">
+          <div class="snapshot-item"><span>Students</span><strong id="snap-students">-</strong></div>
+          <div class="snapshot-item"><span>Subjects</span><strong id="snap-subjects">-</strong></div>
+          <div class="snapshot-item"><span>Class average</span><strong id="snap-average">-</strong></div>
+          <div class="snapshot-item"><span>Pass percentage</span><strong id="snap-pass">-</strong></div>
+        </div>
+        <p class="snapshot-foot" id="snap-storage"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURES ===================== -->
+  <section class="section section-sand" id="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>Everything a class teacher needs</h2>
+        <p>Six features, one dashboard. Each card opens the matching page of the application.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Student Management</h3>
+          <p>Register students with a unique roll number, search the list, rename or remove students and open a full profile.</p>
+          <a class="feature-link" href="dashboard.html#students">Open Students &rarr;</a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+          <h3>Marks Management</h3>
+          <p>Enter assessment marks and assignment scores per subject. Wrong values such as a mark above the maximum are rejected.</p>
+          <a class="feature-link" href="dashboard.html#marks">Open Assessments &rarr;</a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg></div>
+          <h3>Attendance</h3>
+          <p>Record attendance for every subject, see each student's average and spot anyone below the attendance limit.</p>
+          <a class="feature-link" href="dashboard.html#attendance">Open Attendance &rarr;</a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <h3>Grade Calculation</h3>
+          <p>Subject totals, averages, percentages and letter grades (O to F) are calculated by the Java program as soon as marks are saved.</p>
+          <a class="feature-link" href="dashboard.html#marks">See it on Assessments &rarr;</a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+          <h3>Student Rankings</h3>
+          <p>A class rank list by overall percentage (equal percentages share a rank) plus a subject-wise summary with toppers.</p>
+          <a class="feature-link" href="dashboard.html#ranking">Open Rankings &rarr;</a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <h3>Performance Reports</h3>
+          <p>Preview or download the class report, any student's report and the ranking as a CSV file that opens in Excel.</p>
+          <a class="feature-link" href="dashboard.html#reports">Open Reports &rarr;</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW RESULTS ARE CALCULATED ===================== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-title">
+        <h2>How results are calculated</h2>
+        <p>Every subject is marked out of 100, so results are consistent for every student.</p>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-card"><div class="calc-number">70</div><h3>Assessment</h3><p>Marks from the main assessment</p></div>
+        <div class="calc-card"><div class="calc-number">20</div><h3>Assignment</h3><p>Score for assignments</p></div>
+        <div class="calc-card"><div class="calc-number">10</div><h3>Attendance</h3><p>Attendance % &divide; 10</p></div>
+      </div>
+      <p class="grade-line">Grades: O &ge; 90 &middot; A+ &ge; 80 &middot; A &ge; 70 &middot; B+ &ge; 60 &middot; B &ge; 50 &middot; C &ge; 40 &middot; F &lt; 40</p>
+    </div>
+  </section>
+
+  <!-- ===================== CALL TO ACTION ===================== -->
+  <div class="container">
+    <section class="cta">
+      <h2>Ready to see how your class is performing?</h2>
+      <p>Open the dashboard to add students, enter marks and get rankings and reports in seconds.</p>
+      <a class="btn btn-large btn-light" href="dashboard.html#overview">Get Started</a>
+    </section>
   </div>
-</aside>
-
-<main class="content">
-  <div id="toast" class="toast hidden"></div>
-
-  <!-- ===================== OVERVIEW ===================== -->
-  <section id="page-overview" class="page active">
-    <h1>Class Overview</h1>
-
-    <div id="empty-banner" class="banner hidden">
-      No student data yet. Add students and marks, or
-      <button class="btn btn-small" id="load-sample-overview">load sample data</button>
-      to see how the dashboard works.
-    </div>
-
-    <div class="stat-grid">
-      <div class="stat-card"><span class="stat-label">Students</span><span class="stat-value" id="stat-students">0</span></div>
-      <div class="stat-card"><span class="stat-label">Subjects</span><span class="stat-value" id="stat-subjects">0</span></div>
-      <div class="stat-card"><span class="stat-label">Class average</span><span class="stat-value" id="stat-average">0%</span></div>
-      <div class="stat-card"><span class="stat-label">Pass percentage</span><span class="stat-value" id="stat-pass">0%</span></div>
-    </div>
-
-    <div class="two-col">
-      <div class="card">
-        <h2>Top performers</h2>
-        <div id="top-list"></div>
-      </div>
-      <div class="card">
-        <h2>Grade distribution</h2>
-        <div id="grade-bars"></div>
-      </div>
-    </div>
-
-    <div class="two-col">
-      <div class="card">
-        <h2>Subject averages</h2>
-        <div id="subject-bars"></div>
-      </div>
-      <div class="card">
-        <h2>Needs attention</h2>
-        <p class="hint" id="attention-hint"></p>
-        <div id="attention-list"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== STUDENTS ===================== -->
-  <section id="page-students" class="page">
-    <h1>Students</h1>
-
-    <div class="card">
-      <h2>Register a student</h2>
-      <form id="student-form" class="form-row">
-        <label>Roll number
-          <input id="new-roll" placeholder="e.g. CU2501" maxlength="15" required>
-        </label>
-        <label>Full name
-          <input id="new-name" placeholder="e.g. Asha Rao" maxlength="40" required>
-        </label>
-        <button class="btn" type="submit">Add student</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <h2>All students</h2>
-        <input id="student-search" class="search" placeholder="Search by roll no. or name...">
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Roll No</th><th>Name</th><th>Subjects</th><th>Total</th><th>Percentage</th><th>Attendance</th><th>Grade</th><th>Rank</th><th>Actions</th></tr>
-          </thead>
-          <tbody id="student-rows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== SUBJECTS ===================== -->
-  <section id="page-subjects" class="page">
-    <h1>Subjects</h1>
-    <div class="card">
-      <h2>Add a subject</h2>
-      <form id="subject-form" class="form-row">
-        <label>Subject name
-          <input id="new-subject" placeholder="e.g. Programming in Java" maxlength="30" required>
-        </label>
-        <button class="btn" type="submit">Add subject</button>
-      </form>
-    </div>
-    <div class="card">
-      <h2>All subjects</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Subject</th><th>Students with marks</th><th>Actions</th></tr></thead>
-          <tbody id="subject-rows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== ENTER MARKS ===================== -->
-  <section id="page-marks" class="page">
-    <h1>Enter Marks</h1>
-    <div class="card">
-      <p class="hint" id="marks-hint"></p>
-      <form id="marks-form">
-        <div class="form-row">
-          <label>Student
-            <select id="marks-student" required></select>
-          </label>
-          <label>Subject
-            <select id="marks-subject" required></select>
-          </label>
-        </div>
-        <div class="form-row">
-          <label>Assessment marks (0 - 70)
-            <input id="marks-assessment" type="number" min="0" max="70" step="0.5" required>
-          </label>
-          <label>Assignment score (0 - 20)
-            <input id="marks-assignment" type="number" min="0" max="20" step="0.5" required>
-          </label>
-          <label>Attendance % (0 - 100)
-            <input id="marks-attendance" type="number" min="0" max="100" step="0.5" required>
-          </label>
-          <button class="btn" type="submit">Save marks</button>
-        </div>
-      </form>
-      <p class="hint">Subject total (out of 100) = assessment (70) + assignment (20) + attendance marks (attendance % &divide; 10).
-        Selecting a student and subject that already have marks fills the form so you can correct them.</p>
-      <div id="marks-result" class="result hidden"></div>
-    </div>
-
-    <div class="card">
-      <h2 id="marks-table-title">Marks entered</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Subject</th><th>Assessment /70</th><th>Assignment /20</th><th>Attendance %</th><th>Total /100</th><th>Grade</th></tr></thead>
-          <tbody id="marks-rows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== RANKING ===================== -->
-  <section id="page-ranking" class="page">
-    <h1>Class Ranking</h1>
-    <div class="card">
-      <p class="hint">Ranked by overall percentage. Students with the same percentage share a rank.</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Rank</th><th>Roll No</th><th>Name</th><th>Total</th><th>Percentage</th><th>Grade</th></tr></thead>
-          <tbody id="ranking-rows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== SUBJECT SUMMARY ===================== -->
-  <section id="page-summary" class="page">
-    <h1>Subject-wise Summary</h1>
-    <div class="card">
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Subject</th><th>Students</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Pass %</th><th>Topper</th></tr></thead>
-          <tbody id="summary-rows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== REPORTS ===================== -->
-  <section id="page-reports" class="page">
-    <h1>Reports</h1>
-    <div class="two-col">
-      <div class="card">
-        <h2>Class report</h2>
-        <p class="hint">Rank list, subject summary and grade distribution in one text file.</p>
-        <div class="button-row">
-          <button class="btn" id="preview-class">Preview</button>
-          <a class="btn btn-outline" id="download-class" href="/api/report/class?download=1">Download .txt</a>
-          <a class="btn btn-outline" id="download-csv" href="/api/export/ranking.csv?download=1">Ranking as CSV (Excel)</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Student report</h2>
-        <p class="hint">Marks, grades and attendance of one student.</p>
-        <div class="form-row">
-          <label>Student
-            <select id="report-student"></select>
-          </label>
-        </div>
-        <div class="button-row">
-          <button class="btn" id="preview-student">Preview</button>
-          <a class="btn btn-outline" id="download-student" href="#">Download .txt</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Preview</h2>
-      <pre id="report-preview" class="report-preview">Choose "Preview" to see a report here.</pre>
-    </div>
-
-    <div class="card">
-      <h2>Demo data</h2>
-      <p class="hint">Replaces all current data with 6 sample students and 4 subjects (useful for demonstrations).</p>
-      <button class="btn btn-danger" id="load-sample">Load sample data</button>
-    </div>
-  </section>
 </main>
 
-<!-- popup used to show one student's details -->
-<div id="modal" class="modal hidden">
-  <div class="modal-box">
-    <button class="modal-close" id="modal-close">&times;</button>
-    <div id="modal-content"></div>
-  </div>
-</div>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+            <rect class="logo-bg" width="32" height="32" rx="8"/>
+            <rect class="logo-bar" x="7" y="16" width="4" height="9" rx="1"/>
+            <rect class="logo-bar" x="14" y="10" width="4" height="15" rx="1"/>
+            <rect class="logo-bar-accent" x="21" y="6" width="4" height="19" rx="1"/>
+          </svg>
+          Smart Performance Analytics Tool
+        </div>
+        <p>A Java application with a web dashboard for teachers. It stores marks, assignment scores and attendance,
+          calculates totals, percentages and grades, ranks students and exports reports.</p>
+      </div>
 
-<script src="app.js"></script>
+      <div>
+        <h2>Quick links</h2>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html#overview">Dashboard</a></li>
+          <li><a href="dashboard.html#students">Students</a></li>
+          <li><a href="dashboard.html#subjects">Subjects</a></li>
+          <li><a href="dashboard.html#marks">Assessments</a></li>
+          <li><a href="dashboard.html#attendance">Attendance</a></li>
+          <li><a href="dashboard.html#ranking">Rankings</a></li>
+          <li><a href="dashboard.html#summary">Subject summary</a></li>
+          <li><a href="dashboard.html#reports">Reports</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Main features</h2>
+        <ul>
+          <li>Student management</li>
+          <li>Marks management</li>
+          <li>Attendance tracking</li>
+          <li>Automatic grade calculation</li>
+          <li>Student rankings</li>
+          <li>Performance reports</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Technologies used</h2>
+        <ul class="tech-list">
+          <li>HTML</li>
+          <li>CSS</li>
+          <li>JavaScript</li>
+          <li>Java</li>
+          <li>MySQL</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      &copy; 2026 Smart Performance Analytics Tool &middot; Programming in Java (25CSE0202) project. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

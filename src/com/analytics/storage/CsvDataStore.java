@@ -2,6 +2,7 @@ package com.analytics.storage;
 
 import com.analytics.exception.DataStorageException;
 import com.analytics.exception.InvalidMarksException;
+import com.analytics.model.ParentDetails;
 import com.analytics.model.Student;
 import com.analytics.model.SubjectRecord;
 
@@ -28,8 +29,11 @@ public class CsvDataStore implements DataStore {
 
     private final Path studentFile;
     private final Path subjectFile;
+    private final Path parentFile; // parents.csv: rollNo,father,mother,phone,alternatePhone (new file, old files unchanged)
+    private static final String PARENT_HEADER = "rollNo,fatherName,motherName,parentPhone,alternatePhone";
 
     public CsvDataStore(Path folder) {
+        this.parentFile = folder.resolve("parents.csv");
         this.studentFile = folder.resolve("students.csv");
         this.subjectFile = folder.resolve("subjects.csv");
     }
@@ -45,6 +49,7 @@ public class CsvDataStore implements DataStore {
             Files.createDirectories(studentFile.getParent());
             writeStudents(students);
             writeSubjects(subjects);
+            writeParents(students);
         } catch (IOException e) {
             throw new DataStorageException("Could not save data to " + studentFile.getParent(), e);
         }
@@ -67,6 +72,41 @@ public class CsvDataStore implements DataStore {
                             String.valueOf(r.getAssignmentScore()),
                             String.valueOf(r.getAttendancePercent())));
                     w.newLine();
+                }
+            }
+        }
+    }
+
+    private void writeParents(Collection<Student> students) throws IOException {
+        try (BufferedWriter w = Files.newBufferedWriter(parentFile, StandardCharsets.UTF_8)) {
+            w.write(PARENT_HEADER);
+            w.newLine();
+            for (Student s : students) {
+                ParentDetails p = s.getParentDetails();
+                if (p != null) {
+                    w.write(String.join(",", s.getRollNo(), p.getFatherName(), p.getMotherName(),
+                            p.getParentPhone(), p.hasAlternatePhone() ? p.getAlternatePhone() : ""));
+                    w.newLine();
+                }
+            }
+        }
+    }
+
+    /** Reads parents.csv (if it exists) and attaches the details to the students that were just loaded. */
+    private void loadParents(Map<String, Student> students) throws IOException {
+        if (!Files.exists(parentFile)) {
+            return; // data saved by the old version: no parent details yet
+        }
+        try (BufferedReader r = Files.newBufferedReader(parentFile, StandardCharsets.UTF_8)) {
+            String line = r.readLine(); // header
+            while ((line = r.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                String[] p = line.split(",", -1);
+                Student s = p.length >= 4 ? students.get(p[0]) : null;
+                if (s != null) {
+                    s.setParentDetails(new ParentDetails(p[0], p[1], p[2], p[3], p.length > 4 ? p[4] : null));
                 }
             }
         }
@@ -116,6 +156,11 @@ public class CsvDataStore implements DataStore {
             }
         } catch (IOException e) {
             throw new DataStorageException("Could not read data from " + studentFile, e);
+        }
+        try {
+            loadParents(loaded);
+        } catch (IOException e) {
+            throw new DataStorageException("Could not read data from " + parentFile, e);
         }
         return new ArrayList<>(loaded.values());
     }

@@ -1,4 +1,4 @@
 #!/bin/sh
-# Compiles the program into the "out" folder (needs JDK 17 or newer)
+# Compiles the whole program (every .java file under src) into the "out" folder (needs JDK 17 or newer)
 mkdir -p out
-javac -d out -sourcepath src src/com/analytics/Main.java && echo "Build complete."
+javac -d out $(find src -name "*.java") && echo "Build complete."

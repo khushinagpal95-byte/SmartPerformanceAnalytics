@@ -26,3 +26,22 @@ CREATE TABLE IF NOT EXISTS marks (
     FOREIGN KEY (roll_no)      REFERENCES students(roll_no)      ON DELETE CASCADE,
     FOREIGN KEY (subject_name) REFERENCES subjects(subject_name) ON DELETE CASCADE
 );
+
+-- ===== Added in the upgrade (migration V2) =====
+-- Parent / guardian details: ONE row per student (roll_no is both primary key and foreign key = one-to-one).
+-- The row is removed automatically when the student is deleted. Existing tables and rows are not changed.
+CREATE TABLE IF NOT EXISTS parent_details (
+    roll_no         VARCHAR(15) PRIMARY KEY,
+    father_name     VARCHAR(40) NOT NULL,
+    mother_name     VARCHAR(40) NOT NULL,
+    parent_phone    VARCHAR(15) NOT NULL,
+    alternate_phone VARCHAR(15) NULL,          -- optional
+    FOREIGN KEY (roll_no) REFERENCES students(roll_no) ON DELETE CASCADE
+);
+
+-- Remembers which migrations were applied (the Java program fills this table itself).
+CREATE TABLE IF NOT EXISTS schema_version (
+    version     INT PRIMARY KEY,
+    description VARCHAR(100) NOT NULL,
+    applied_on  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
